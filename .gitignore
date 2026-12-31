@@ -1,0 +1,101 @@
+# ─── Environment & Secrets ───────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+!apps/api/app/adapters/secrets/
+!apps/api/app/adapters/secrets/**
+
+# ─── Python / FastAPI ────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+!docs/build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+.venv/
+venv/
+env/
+ENV/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+htmlcov/
+.coverage
+.coverage.*
+coverage.xml
+*.coveragerc
+.hypothesis/
+
+# ─── Node / React ────────────────────────────────────────────────────────────
+node_modules/
+apps/web/.next/
+apps/web/out/
+apps/web/dist/
+apps/web/build/
+apps/landing/dist/
+coverage/
+*.tsbuildinfo
+.turbo/
+
+# ─── Flutter / Dart ──────────────────────────────────────────────────────────
+apps/mobile/.dart_tool/
+apps/mobile/.flutter-plugins
+apps/mobile/.flutter-plugins-dependencies
+apps/mobile/.packages
+apps/mobile/build/
+apps/mobile/android/.gradle/
+apps/mobile/android/local.properties
+apps/mobile/android/app/google-services.json
+apps/mobile/ios/Pods/
+apps/mobile/ios/.symlinks/
+apps/mobile/ios/Flutter/Flutter.framework
+apps/mobile/ios/Flutter/Flutter.podspec
+apps/mobile/ios/GoogleService-Info.plist
+*.g.dart
+*.freezed.dart
+
+# ─── Terraform ───────────────────────────────────────────────────────────────
+infra/terraform/.terraform/
+infra/terraform/*.tfstate
+infra/terraform/*.tfstate.backup
+infra/terraform/*.tfplan
+infra/terraform/override.tf
+infra/terraform/override.tf.json
+infra/terraform/.terraform.lock.hcl
+
+# ─── Docker ──────────────────────────────────────────────────────────────────
+docker-compose.override.yml
+
+# ─── IDE / OS ────────────────────────────────────────────────────────────────
+.idea/
+.vscode/
+*.swp
+*.swo
+.DS_Store
+._*
+Thumbs.db
+desktop.ini
+
+# ─── Logs ────────────────────────────────────────────────────────────────────
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ─── Generated ───────────────────────────────────────────────────────────────
+apps/web/src/generated/
+apps/mobile/lib/generated/
+openapi.json
+
+# ─── Local-Only Presentations (Never Push to GitHub) ─────────────────────────
+*.pptx
+docs/decks/*.pptx

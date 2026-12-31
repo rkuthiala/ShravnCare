@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Offline | AarogyaVahan Operations</title>
+    <style>
+      body {
+        margin: 0;
+        font-family: "IBM Plex Sans", system-ui, sans-serif;
+        background: #FBF8F3;
+        color: #1A1917;
+        display: grid;
+        place-items: center;
+        min-height: 100vh;
+        padding: 24px;
+      }
+      .card {
+        max-width: 480px;
+        background: #FFFEFC;
+        border: 1px solid #DFD7C8;
+        border-radius: 8px;
+        padding: 28px;
+      }
+      .alert {
+        background: #FEF3F2;
+        color: #B42318;
+        border: 1px solid #FECDCA;
+        border-radius: 6px;
+        padding: 12px;
+        font-weight: 600;
+        margin-bottom: 16px;
+      }
+      h1 {
+        margin: 0 0 8px 0;
+        font-size: 22px;
+        color: #0F5132;
+      }
+      p {
+        margin: 0 0 18px 0;
+        color: #5C5549;
+        line-height: 1.5;
+      }
+      button {
+        background: #0F5132;
+        color: #FBF8F3;
+        border: none;
+        border-radius: 6px;
+        padding: 12px 18px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <main class="card">
+      <div class="alert">Medical emergency right now? Dial 108 or 112 immediately.</div>
+      <h1>You are currently offline</h1>
+      <p>
+        AarogyaVahan Operations requires a live network connection for real-time dispatch, GPS
+        telemetry, and ShravnCare updates. Check your internet connection and retry.
+      </p>
+      <button type="button" onclick="window.location.reload()">Retry connection</button>
+    </main>
+  </body>
+</html>

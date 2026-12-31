@@ -1,0 +1,15 @@
+{
+  "name": "Shravan Care Operations",
+  "short_name": "Shravan Care",
+  "start_url": "/care",
+  "display": "standalone",
+  "background_color": "#FBF8F3",
+  "theme_color": "#0F5132",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

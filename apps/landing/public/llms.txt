@@ -1,0 +1,19 @@
+# ShravnCare
+
+> India's clinical home-nursing, post-surgical physiotherapy, home diagnostics, and senior elder-care platform for parents living at home and their families anywhere in the world.
+
+## Clinical Pillars
+- Skilled Nursing (IV, Wound & Catheter Care) - Live V1
+- Long-Term Elder & Neuro-Geriatric Care (NRI & Family Retainers) - Live V1
+- Post-Surgical & Neuro Physiotherapy - Live V1
+- Home Diagnostics & Point-of-Care Monitoring (NABL 90-min cold-chain) - Live V1
+- Step-Down ICU-at-Home - Partner-Escalated (Hospital ICU partners)
+- Oncology Palliative & High-Acuity Chronic Care - Partner-Escalated
+
+## Monthly Family Plans
+- Essential Care: INR 1,999/mo (Single) / INR 3,299/mo (Couple) - 2 nurse visits/mo
+- Gold Family Care: INR 3,299/mo (Single) / INR 5,499/mo (Couple) - 4 nurse visits/mo + NABL labs + 12-lead ECG + 30-min MBBS review
+- Platinum Senior Shield: INR 4,999/mo (Single) / INR 8,299/mo (Couple) - 8 nurse visits/mo + bi-monthly NABL panels + 24/7 Dual-Vendor Emergency Transport Escalation
+
+## Emergency Notice
+For life-threatening medical emergencies in India, always call government helplines 108 or 112 first.

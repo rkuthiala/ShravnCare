@@ -1,0 +1,1006 @@
+<!doctype html>
+<html lang="en" data-theme="a">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="AarogyaVahan Tricity ambulance dispatch and multi-role operations console design directions A, B, and C.">
+  <title>AarogyaVahan: Phase 4 Console Design Directions (A / B / C)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Noto+Sans+Devanagari:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* Hallmark · v2.0.0 · shape: app screen · genre: modern-minimal · theme: custom (by request) · posture: restrained · signature: live Tricity dispatch command deck */
+    /* critique: 3 distinct console directions (dark triage slate, swiss daylight, warm clinical) with flat hairline panels, tabular telemetry, and bilingual Devanagari safety */
+
+    :root {
+      --font-sans: "IBM Plex Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, monospace;
+      --radius-sm: 4px;
+      --radius-md: 6px;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-5: 20px;
+      --space-6: 24px;
+      --lh-body: 1.5;
+    }
+
+    html[lang="hi"] {
+      --lh-body: 1.65;
+    }
+
+    /* Direction A: Triage Slate (Dark 24/7 Control Room) */
+    html[data-theme="a"] {
+      --canvas: #0E141B;
+      --surface-1: #151D27;
+      --surface-2: #1B2532;
+      --hairline: #273445;
+      --ink: #F1F5F9;
+      --ink-muted: #A3B1C2;
+      --primary: #0D9488;
+      --primary-hover: #0F766E;
+      --on-primary: #FFFFFF;
+      --focus-ring: #2DD4BF;
+      --status-als: #E5484D;
+      --status-als-bg: #3B1219;
+      --status-bls: #E5A00D;
+      --status-bls-bg: #36240B;
+      --status-ptv: #2E6FD9;
+      --status-ptv-bg: #102542;
+      --status-hearse: #94A3B8;
+      --status-hearse-bg: #1D2735;
+      --status-ok: #12A574;
+      --status-ok-bg: #0D2E24;
+      --status-warn: #E86A1E;
+      --status-warn-bg: #381C0B;
+      --map-grid: #1E2A38;
+      --map-road: #2B3B4E;
+    }
+
+    /* Direction B: Civic Daylight (Swiss Precision Hospital Desk) */
+    html[data-theme="b"] {
+      --canvas: #F7F7F5;
+      --surface-1: #FFFFFF;
+      --surface-2: #EFF2F6;
+      --hairline: #D4D8DF;
+      --ink: #111827;
+      --ink-muted: #475569;
+      --primary: #0F2D4A;
+      --primary-hover: #163F66;
+      --on-primary: #FFFFFF;
+      --focus-ring: #1B4FD0;
+      --status-als: #B91C1C;
+      --status-als-bg: #FEF2F2;
+      --status-bls: #B45309;
+      --status-bls-bg: #FFFBEB;
+      --status-ptv: #1B4FD0;
+      --status-ptv-bg: #EFF6FF;
+      --status-hearse: #475569;
+      --status-hearse-bg: #F1F5F9;
+      --status-ok: #047857;
+      --status-ok-bg: #ECFDF5;
+      --status-warn: #9A3412;
+      --status-warn-bg: #FFF7ED;
+      --map-grid: #E2E8F0;
+      --map-road: #CBD5E1;
+    }
+
+    /* Direction C: Warm Clinical Command (High-Trust Daylight Ops) */
+    html[data-theme="c"] {
+      --canvas: #FBF8F3;
+      --surface-1: #FFFFFF;
+      --surface-2: #F4EFE6;
+      --hairline: #DFD7C8;
+      --ink: #1A1917;
+      --ink-muted: #5C5549;
+      --primary: #0F5132;
+      --primary-hover: #0B3D26;
+      --on-primary: #FFFFFF;
+      --focus-ring: #0F5132;
+      --status-als: #B42318;
+      --status-als-bg: #FEF3F2;
+      --status-bls: #B54708;
+      --status-bls-bg: #FFFAEB;
+      --status-ptv: #175CD3;
+      --status-ptv-bg: #EFF8FF;
+      --status-hearse: #57534E;
+      --status-hearse-bg: #F5F5F4;
+      --status-ok: #067647;
+      --status-ok-bg: #ECFDF3;
+      --status-warn: #C2410C;
+      --status-warn-bg: #FFF7ED;
+      --map-grid: #EAE2D3;
+      --map-road: #D6CBB8;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      overflow-x: clip;
+      background: var(--canvas);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: var(--lh-body);
+    }
+
+    .tabular {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    button, input, select {
+      font-family: inherit;
+      font-size: 14px;
+      color: inherit;
+    }
+
+    button:focus-visible, input:focus-visible, select:focus-visible, [tabindex]:focus-visible {
+      outline: 2px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    button:disabled, input:disabled, select:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+    }
+
+    .preview-shell {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: var(--space-4);
+    }
+
+    /* Switcher Bar */
+    .switcher-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-md);
+      margin-bottom: var(--space-4);
+    }
+
+    .switcher-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-2);
+    }
+
+    .group-label {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-muted);
+      margin-right: var(--space-1);
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-height: 40px;
+      padding: var(--space-2) var(--space-4);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline);
+      background: var(--surface-2);
+      color: var(--ink);
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: transform 120ms ease-out, opacity 120ms ease-out;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn[aria-pressed="true"], .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .btn-primary:hover {
+      background: var(--primary-hover);
+    }
+
+    .btn-danger {
+      background: var(--status-als-bg);
+      border-color: var(--status-als);
+      color: var(--status-als);
+    }
+
+    /* App Top Navigation */
+    .console-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-3) var(--space-4);
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-bottom: 0;
+      border-radius: var(--radius-md) var(--radius-md) 0 0;
+    }
+
+    .brand-block {
+      display: flex;
+      align-items: center;
+      gap: var(--space-3);
+      min-width: 0;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 600;
+      overflow-wrap: break-word;
+      min-width: 0;
+    }
+
+    .vertical-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-2);
+    }
+
+    .v-tab {
+      padding: var(--space-1) var(--space-3);
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--hairline);
+      background: var(--surface-2);
+      font-size: 13px;
+      font-weight: 500;
+    }
+
+    .v-tab-active {
+      border-color: var(--primary);
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+
+    .v-tab-muted {
+      color: var(--ink-muted);
+      opacity: 0.86;
+    }
+
+    .header-meta {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-3);
+      font-size: 13px;
+      color: var(--ink-muted);
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-2);
+      padding: var(--space-1) var(--space-2);
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      font-weight: 500;
+      border: 1px solid var(--hairline);
+    }
+
+    .badge-als { background: var(--status-als-bg); color: var(--status-als); border-color: var(--status-als); }
+    .badge-bls { background: var(--status-bls-bg); color: var(--status-bls); border-color: var(--status-bls); }
+    .badge-ptv { background: var(--status-ptv-bg); color: var(--status-ptv); border-color: var(--status-ptv); }
+    .badge-hearse { background: var(--status-hearse-bg); color: var(--status-hearse); border-color: var(--status-hearse); }
+    .badge-ok { background: var(--status-ok-bg); color: var(--status-ok); border-color: var(--status-ok); }
+    .badge-warn { background: var(--status-warn-bg); color: var(--status-warn); border-color: var(--status-warn); }
+
+    .surge-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      padding: var(--space-2) var(--space-4);
+      background: var(--status-als-bg);
+      color: var(--status-als);
+      border-left: 1px solid var(--hairline);
+      border-right: 1px solid var(--hairline);
+      border-top: 1px solid var(--status-als);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .surge-banner.is-active {
+      display: flex;
+    }
+
+    /* 3-Column Command Deck (Flat Hairline Panels, Zero Card-in-Card) */
+    .command-deck {
+      display: grid;
+      grid-template-columns: 320px minmax(0, 1fr) 360px;
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+      min-height: 540px;
+    }
+
+    .pane {
+      padding: var(--space-4);
+      min-width: 0;
+    }
+
+    .pane-left {
+      border-right: 1px solid var(--hairline);
+    }
+
+    .pane-right {
+      border-left: 1px solid var(--hairline);
+    }
+
+    .pane-header {
+      margin-bottom: var(--space-3);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .pane-heading {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 600;
+    }
+
+    .queue-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .queue-item {
+      width: 100%;
+      text-align: left;
+      padding: var(--space-3);
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      transition: transform 120ms ease-out;
+    }
+
+    .queue-item[aria-selected="true"] {
+      border-color: var(--primary);
+      border-left-width: 4px;
+    }
+
+    .row-between {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-2);
+    }
+
+    .route-text {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .meta-line {
+      font-size: 13px;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-3);
+    }
+
+    /* Spatial Tricity Map Stage */
+    .map-stage {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-3);
+    }
+
+    .map-canvas {
+      width: 100%;
+      height: 360px;
+      background: var(--canvas);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-sm);
+      display: block;
+    }
+
+    .fleet-strip {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-2);
+    }
+
+    .fleet-metric {
+      padding: var(--space-3);
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-sm);
+    }
+
+    .metric-label {
+      font-size: 13px;
+      color: var(--ink-muted);
+      display: block;
+    }
+
+    .metric-val {
+      font-size: 20px;
+      font-weight: 600;
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* Inspector */
+    .inspector-block {
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--hairline);
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+    }
+
+    .inspector-block:last-child {
+      border-bottom: 0;
+    }
+
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      gap: var(--space-2);
+      font-size: 14px;
+    }
+
+    .kv-key {
+      color: var(--ink-muted);
+    }
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-2);
+      margin-top: var(--space-2);
+    }
+
+    /* Master Admin View */
+    .admin-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      background: var(--surface-1);
+      border: 1px solid var(--hairline);
+      border-radius: 0 0 var(--radius-md) var(--radius-md);
+    }
+
+    .admin-pane {
+      padding: var(--space-5);
+      border-right: 1px solid var(--hairline);
+    }
+
+    .admin-pane:last-child {
+      border-right: 0;
+    }
+
+    .field-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: var(--space-3);
+      padding: var(--space-3) 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .input-num {
+      width: 96px;
+      min-height: 36px;
+      padding: var(--space-1) var(--space-2);
+      background: var(--surface-2);
+      border: 1px solid var(--hairline);
+      border-radius: var(--radius-sm);
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .toast-note {
+      margin-top: var(--space-3);
+      padding: var(--space-2) var(--space-3);
+      border-radius: var(--radius-sm);
+      background: var(--status-ok-bg);
+      color: var(--status-ok);
+      border: 1px solid var(--status-ok);
+      font-size: 13px;
+    }
+
+    @media (max-width: 1080px) {
+      .command-deck {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .pane-left, .pane-right {
+        border: 0;
+        border-bottom: 1px solid var(--hairline);
+      }
+      .admin-grid {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .admin-pane {
+        border-right: 0;
+        border-bottom: 1px solid var(--hairline);
+      }
+      .fleet-strip {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .brand-block {
+        flex-direction: column;
+        align-items: flex-start;
+        width: 100%;
+      }
+      .preview-shell {
+        padding: var(--space-3);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        transition: none !important;
+        animation: none !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="preview-shell">
+    <!-- Top Interactive Direction / Role / Language Switcher -->
+    <section class="switcher-bar" aria-label="Mockup controls">
+      <div class="switcher-group" role="group" aria-label="Visual direction">
+        <span class="group-label">Direction:</span>
+        <button type="button" class="btn" data-set-theme="a" aria-pressed="true">A: Triage Slate (Dark)</button>
+        <button type="button" class="btn" data-set-theme="b" aria-pressed="false">B: Civic Daylight (Swiss)</button>
+        <button type="button" class="btn" data-set-theme="c" aria-pressed="false">C: Warm Clinical</button>
+      </div>
+
+      <div class="switcher-group" role="group" aria-label="Console view">
+        <span class="group-label">Role:</span>
+        <button type="button" class="btn" data-set-view="dispatcher" aria-pressed="true" data-i18n="roleDispatcher">Dispatcher Console</button>
+        <button type="button" class="btn" data-set-view="admin" aria-pressed="false" data-i18n="roleAdmin">Master Admin</button>
+      </div>
+
+      <div class="switcher-group" role="group" aria-label="Language">
+        <span class="group-label">Language:</span>
+        <button type="button" class="btn" data-set-lang="en" aria-pressed="true">English</button>
+        <button type="button" class="btn" data-set-lang="hi" aria-pressed="false">हिन्दी</button>
+      </div>
+    </section>
+
+    <!-- Shared Multi-Vertical Application Header -->
+    <header class="console-header">
+      <div class="brand-block">
+        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <rect x="2" y="2" width="20" height="20" rx="4" stroke="currentColor" stroke-width="2"></rect>
+          <path d="M12 7v10M7 12h10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"></path>
+        </svg>
+        <h1 class="brand-title" data-i18n="appTitle">AarogyaVahan Tricity Operations</h1>
+        <nav class="vertical-tabs" aria-label="Enabled modules">
+          <span class="v-tab v-tab-active">AarogyaVahan</span>
+          <span class="v-tab v-tab-muted">AarogyaSeva (Future)</span>
+          <span class="v-tab v-tab-muted">AarogyaDoot (Future)</span>
+          <span class="v-tab v-tab-muted">HomeCare (Future)</span>
+        </nav>
+      </div>
+
+      <div class="header-meta">
+        <span class="badge badge-ok tabular">WS Live</span>
+        <span class="tabular" id="asOfLabel">as_of 11:32:04 IST</span>
+        <button type="button" class="btn btn-danger" id="surgeToggleBtn" aria-pressed="false" data-i18n="surgeOff">Surge: Off</button>
+      </div>
+    </header>
+
+    <div class="surge-banner" id="surgeBanner" role="status">
+      <span data-i18n="surgeBannerText">Surge mode active across Tricity: extended offer radius and priority ALS routing enabled</span>
+      <span class="tabular">TTL 45s</span>
+    </div>
+
+    <!-- VIEW 1: DISPATCHER LIVE CONSOLE -->
+    <section class="command-deck" id="dispatcherView" aria-label="Dispatcher live command deck">
+      <!-- Left Rail: Live Incoming Queue -->
+      <aside class="pane pane-left" aria-label="Incoming emergency requests">
+        <div class="pane-header">
+          <h2 class="pane-heading" data-i18n="queueHeading">Active dispatch queue</h2>
+          <span class="badge badge-als tabular" data-i18n="queueOpen">3 open</span>
+        </div>
+        <ul class="queue-list" id="queueList">
+          <li>
+            <button type="button" class="queue-item" data-req="0" aria-selected="true">
+              <div class="row-between">
+                <span class="badge badge-als">ALS Critical</span>
+                <span class="tabular">ETA 04:20</span>
+              </div>
+              <span class="route-text">PGIMER Sector 12 to Fortis Mohali</span>
+              <div class="meta-line">
+                <span class="tabular">REQ-4091</span>
+                <span class="tabular">₹3,000</span>
+                <span>Online</span>
+              </div>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="queue-item" data-req="1" aria-selected="false">
+              <div class="row-between">
+                <span class="badge badge-bls">BLS Support</span>
+                <span class="tabular">ETA 06:10</span>
+              </div>
+              <span class="route-text">Mohali Phase 6 to GMCH Sector 32</span>
+              <div class="meta-line">
+                <span class="tabular">REQ-4092</span>
+                <span class="tabular">₹1,500</span>
+                <span>Cash 500m guard</span>
+              </div>
+            </button>
+          </li>
+          <li>
+            <button type="button" class="queue-item" data-req="2" aria-selected="false">
+              <div class="row-between">
+                <span class="badge badge-hearse">Hearse AC</span>
+                <span class="tabular">Scheduled</span>
+              </div>
+              <span class="route-text">Panchkula Sector 8 to Sector 25</span>
+              <div class="meta-line">
+                <span class="tabular">REQ-4093</span>
+                <span class="tabular">₹900</span>
+                <span>Institution free ride</span>
+              </div>
+            </button>
+          </li>
+        </ul>
+      </aside>
+
+      <!-- Center Stage: Tricity Schematic Map + Fleet Readiness Strip -->
+      <section class="pane map-stage" aria-label="Tricity live map">
+        <div class="pane-header">
+          <h2 class="pane-heading" data-i18n="mapHeading">Tricity live fleet map (Chandigarh, Mohali, Panchkula)</h2>
+          <span class="badge badge-ok tabular">AIS-140 dual GPS</span>
+        </div>
+
+        <svg class="map-canvas" viewBox="0 0 640 340" role="img" aria-label="Tricity ambulance positions schematic">
+          <defs>
+            <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+              <path d="M 40 0 L 0 0 0 40" fill="none" stroke="var(--map-grid)" stroke-width="1"></path>
+            </pattern>
+          </defs>
+          <rect width="640" height="340" fill="url(#grid)"></rect>
+          <!-- Major Tricity Corridors -->
+          <path d="M 60 80 L 320 140 L 580 110" fill="none" stroke="var(--map-road)" stroke-width="6" stroke-linecap="round"></path>
+          <path d="M 180 40 L 260 280" fill="none" stroke="var(--map-road)" stroke-width="5" stroke-linecap="round"></path>
+          <path d="M 320 140 L 440 290" fill="none" stroke="var(--map-road)" stroke-width="4" stroke-linecap="round"></path>
+          <!-- Active Route Line -->
+          <path d="M 210 115 L 330 215" fill="none" stroke="var(--status-als)" stroke-width="3" stroke-dasharray="6 4"></path>
+          <!-- Unit Markers -->
+          <g transform="translate(210,115)">
+            <rect x="-12" y="-12" width="24" height="24" rx="4" fill="var(--status-als)"></rect>
+            <text x="18" y="4" fill="var(--ink)" font-size="12" font-family="var(--font-mono)">CH01-ALS-04 (PGI)</text>
+          </g>
+          <g transform="translate(330,215)">
+            <rect x="-10" y="-10" width="20" height="20" rx="4" fill="var(--status-bls)"></rect>
+            <text x="16" y="4" fill="var(--ink)" font-size="12" font-family="var(--font-mono)">PB65-BLS-11 (Mohali)</text>
+          </g>
+          <g transform="translate(495,120)">
+            <rect x="-10" y="-10" width="20" height="20" rx="4" fill="var(--status-ptv)"></rect>
+            <text x="-130" y="-14" fill="var(--ink)" font-size="12" font-family="var(--font-mono)">HR03-PTV-07 (Panchkula)</text>
+          </g>
+          <g transform="translate(120,245)">
+            <rect x="-10" y="-10" width="20" height="20" rx="4" fill="var(--status-warn)"></rect>
+            <text x="16" y="4" fill="var(--status-warn)" font-size="12" font-family="var(--font-mono)">CH01-BLS-09 (AIS-140 Blocked)</text>
+          </g>
+        </svg>
+
+        <div class="fleet-strip">
+          <div class="fleet-metric">
+            <span class="metric-label" data-i18n="metricReady">Dispatch ready</span>
+            <span class="metric-val tabular">14</span>
+          </div>
+          <div class="fleet-metric">
+            <span class="metric-label" data-i18n="metricActive">Live trips</span>
+            <span class="metric-val tabular">6</span>
+          </div>
+          <div class="fleet-metric">
+            <span class="metric-label" data-i18n="metricBlocked">AIS-140 blocked</span>
+            <span class="metric-val tabular">1</span>
+          </div>
+          <div class="fleet-metric">
+            <span class="metric-label" data-i18n="metricLedger">Ledger net</span>
+            <span class="metric-val tabular">₹0</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- Right Rail: Contextual Dispatch Inspector -->
+      <aside class="pane pane-right" aria-label="Selected trip inspector">
+        <div class="pane-header">
+          <h2 class="pane-heading" data-i18n="inspectorHeading">Dispatch inspector</h2>
+          <span class="tabular" id="inspId">REQ-4091</span>
+        </div>
+
+        <div class="inspector-block">
+          <div class="kv-row">
+            <span class="kv-key" data-i18n="lblClass">Ambulance class</span>
+            <strong id="inspType">ALS Critical</strong>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key" data-i18n="lblRoute">Route</span>
+            <strong id="inspRoute">PGIMER Sec 12 to Fortis</strong>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key" data-i18n="lblFare">Fare estimate</span>
+            <strong class="tabular" id="inspFare">₹3,000</strong>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key" data-i18n="lblCrew">Required crew</span>
+            <span id="inspCrew">ALS Paramedic verified</span>
+          </div>
+        </div>
+
+        <div class="inspector-block">
+          <div class="kv-row">
+            <span class="kv-key" data-i18n="lblRanked">Top ranked unit</span>
+            <strong class="tabular" id="inspUnit">CH01-ALS-04</strong>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key" data-i18n="lblGps">GPS stream</span>
+            <span class="badge badge-ok" id="inspGps">Phone primary (2s)</span>
+          </div>
+          <div class="kv-row">
+            <span class="kv-key" data-i18n="lblPin">Patient PIN gate</span>
+            <span>Required before transit</span>
+          </div>
+        </div>
+
+        <div class="inspector-block">
+          <div class="action-stack">
+            <button type="button" class="btn btn-primary" id="sendOfferBtn" data-i18n="btnSendOffer">Send ranked offer (30s TTL)</button>
+            <button type="button" class="btn" id="manualOverrideBtn" data-i18n="btnOverride">Manual audited override</button>
+          </div>
+          <div class="toast-note hidden" id="dispatchToast" role="status"></div>
+        </div>
+      </aside>
+    </section>
+
+    <!-- VIEW 2: MASTER ADMIN (TRIALS, PRICING & SETTLEMENTS) -->
+    <section class="admin-grid hidden" id="adminView" aria-label="Master admin governance">
+      <div class="admin-pane">
+        <h2 class="pane-heading" data-i18n="adminTrialHeading">Optional free trial & onboarding policy</h2>
+        <div class="field-row">
+          <div>
+            <strong data-i18n="lblTrialEnabled">Global free trial enabled</strong>
+            <div class="meta-line">Toggleable without code deploy; 0 days disables trials</div>
+          </div>
+          <button type="button" class="btn" id="trialEnabledBtn" aria-pressed="true">Enabled</button>
+        </div>
+        <div class="field-row">
+          <label for="defaultTrialInput" data-i18n="lblDefaultTrial">Default trial days (new signups)</label>
+          <input id="defaultTrialInput" type="number" min="0" max="90" value="14" class="input-num tabular">
+        </div>
+        <div class="field-row">
+          <label for="overrideTrialInput" data-i18n="lblOverrideTrial">Per-signup trial_days_override (audited)</label>
+          <input id="overrideTrialInput" type="number" min="0" max="90" value="30" class="input-num tabular">
+        </div>
+        <div class="field-row">
+          <span data-i18n="lblOnbFee">Per-ambulance onboarding fee (7-day refund window)</span>
+          <button type="button" class="btn" id="onbFeeBtn" aria-pressed="true">Active</button>
+        </div>
+      </div>
+
+      <div class="admin-pane">
+        <h2 class="pane-heading" data-i18n="adminFinanceHeading">Single-account Razorpay & dunning guardrails</h2>
+        <div class="field-row">
+          <span>Double-entry ledger check (SUM debits - credits)</span>
+          <span class="badge badge-ok tabular">₹0 balanced</span>
+        </div>
+        <div class="field-row">
+          <span>Platform fee rate (integer basis points)</span>
+          <span class="tabular">1200 bp (12%)</span>
+        </div>
+        <div class="field-row">
+          <span>NPCI dunning cap (rolling calendar year)</span>
+          <span class="badge badge-warn tabular">Max 3 grace periods</span>
+        </div>
+        <div class="field-row">
+          <span>Non-negative settlement invariant</span>
+          <span>Deficits emit separate shortfall invoice</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const REQUESTS = [
+      { id: "REQ-4091", type: "ALS Critical", route: "PGIMER Sec 12 to Fortis", fare: "₹3,000", crew: "ALS Paramedic verified", unit: "CH01-ALS-04", gps: "Phone primary (2s)" },
+      { id: "REQ-4092", type: "BLS Support", route: "Mohali Phase 6 to GMCH 32", fare: "₹1,500", crew: "BLS EMT verified", unit: "PB65-BLS-11", gps: "AIS-140 fallback (15s)" },
+      { id: "REQ-4093", type: "Hearse AC (body_ac)", route: "Panchkula Sec 8 to Sec 25", fare: "₹0 (Institution free)", crew: "Driver shift active", unit: "HR03-BDY-02", gps: "Phone primary (3s)" }
+    ];
+
+    const I18N = {
+      en: {
+        appTitle: "AarogyaVahan Tricity Operations",
+        roleDispatcher: "Dispatcher Console",
+        roleAdmin: "Master Admin",
+        surgeOff: "Surge: Off",
+        surgeOn: "Surge: Active",
+        surgeBannerText: "Surge mode active across Tricity: extended offer radius and priority ALS routing enabled",
+        queueHeading: "Active dispatch queue",
+        queueOpen: "3 open",
+        mapHeading: "Tricity live fleet map (Chandigarh, Mohali, Panchkula)",
+        metricReady: "Dispatch ready",
+        metricActive: "Live trips",
+        metricBlocked: "AIS-140 blocked",
+        metricLedger: "Ledger net",
+        inspectorHeading: "Dispatch inspector",
+        lblClass: "Ambulance class",
+        lblRoute: "Route",
+        lblFare: "Fare estimate",
+        lblCrew: "Required crew",
+        lblRanked: "Top ranked unit",
+        lblGps: "GPS stream",
+        lblPin: "Patient PIN gate",
+        btnSendOffer: "Send ranked offer (30s TTL)",
+        btnOverride: "Manual audited override",
+        adminTrialHeading: "Optional free trial & onboarding policy",
+        adminFinanceHeading: "Single-account Razorpay & dunning guardrails"
+      },
+      hi: {
+        appTitle: "आरोग्यवाहन ट्राईसिटी संचालन",
+        roleDispatcher: "डिस्पैचर कंसोल",
+        roleAdmin: "मास्टर एडमिन",
+        surgeOff: "सर्ज: बंद",
+        surgeOn: "सर्ज: सक्रिय",
+        surgeBannerText: "ट्राईसिटी में सर्ज मोड सक्रिय है: विस्तारित ऑफर दायरा और प्राथमिकता ALS रूटिंग चालू",
+        queueHeading: "सक्रिय डिस्पैच कतार",
+        queueOpen: "3 सक्रिय",
+        mapHeading: "ट्राईसिटी लाइव फ्लीट मानचित्र (चंडीगढ़, मोहाली, पंचकूला)",
+        metricReady: "तैनात एम्बुलेंस",
+        metricActive: "सक्रिय यात्राएँ",
+        metricBlocked: "AIS-140 अवरुद्ध",
+        metricLedger: "लेजर संतुलन",
+        inspectorHeading: "डिस्पैच निरीक्षक",
+        lblClass: "एम्बुलेंस श्रेणी",
+        lblRoute: "मार्ग",
+        lblFare: "अनुमानित किराया",
+        lblCrew: "आवश्यक मेडिकल स्टाफ",
+        lblRanked: "शीर्ष चयनित इकाई",
+        lblGps: "GPS स्ट्रीम",
+        lblPin: "रोगी PIN सत्यापन",
+        btnSendOffer: "रैंक ऑफर भेजें (30s TTL)",
+        btnOverride: "मैनुअल ऑडिटेड ओवरराइड",
+        adminTrialHeading: "वैकल्पिक निशुल्क ट्रायल और ऑनबोर्डिंग नीति",
+        adminFinanceHeading: "सिंगल-अकाउंट रेज़रपे और डनिंग नियम"
+      }
+    };
+
+    let currentLang = "en";
+    let surgeActive = false;
+
+    function applyLang(lang) {
+      currentLang = lang;
+      document.documentElement.lang = lang;
+      document.querySelectorAll("[data-set-lang]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.setLang === lang)));
+      document.querySelectorAll("[data-i18n]").forEach(el => {
+        const key = el.dataset.i18n;
+        if (key === "surgeOff") {
+          el.textContent = surgeActive ? I18N[lang].surgeOn : I18N[lang].surgeOff;
+        } else if (I18N[lang][key]) {
+          el.textContent = I18N[lang][key];
+        }
+      });
+    }
+
+    document.querySelectorAll("[data-set-theme]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const theme = btn.dataset.setTheme;
+        document.documentElement.dataset.theme = theme;
+        document.querySelectorAll("[data-set-theme]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      });
+    });
+
+    document.querySelectorAll("[data-set-view]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const view = btn.dataset.setView;
+        document.getElementById("dispatcherView").classList.toggle("hidden", view !== "dispatcher");
+        document.getElementById("adminView").classList.toggle("hidden", view !== "admin");
+        document.querySelectorAll("[data-set-view]").forEach(b => b.setAttribute("aria-pressed", String(b === btn)));
+      });
+    });
+
+    document.querySelectorAll("[data-set-lang]").forEach(btn => {
+      btn.addEventListener("click", () => applyLang(btn.dataset.setLang));
+    });
+
+    document.getElementById("surgeToggleBtn").addEventListener("click", (e) => {
+      surgeActive = !surgeActive;
+      e.currentTarget.setAttribute("aria-pressed", String(surgeActive));
+      document.getElementById("surgeBanner").classList.toggle("is-active", surgeActive);
+      applyLang(currentLang);
+    });
+
+    document.querySelectorAll(".queue-item").forEach(item => {
+      item.addEventListener("click", () => {
+        const idx = Number(item.dataset.req);
+        const r = REQUESTS[idx];
+        document.querySelectorAll(".queue-item").forEach(i => i.setAttribute("aria-selected", String(i === item)));
+        document.getElementById("inspId").textContent = r.id;
+        document.getElementById("inspType").textContent = r.type;
+        document.getElementById("inspRoute").textContent = r.route;
+        document.getElementById("inspFare").textContent = r.fare;
+        document.getElementById("inspCrew").textContent = r.crew;
+        document.getElementById("inspUnit").textContent = r.unit;
+        document.getElementById("inspGps").textContent = r.gps;
+        document.getElementById("dispatchToast").classList.add("hidden");
+      });
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById("dispatchToast");
+      t.textContent = msg;
+      t.classList.remove("hidden");
+    }
+
+    document.getElementById("sendOfferBtn").addEventListener("click", () => {
+      const id = document.getElementById("inspId").textContent;
+      const unit = document.getElementById("inspUnit").textContent;
+      showToast("Offer dispatched for " + id + " to " + unit + " (30s TTL)");
+    });
+
+    document.getElementById("manualOverrideBtn").addEventListener("click", () => {
+      const id = document.getElementById("inspId").textContent;
+      showToast("Manual override recorded in audit_logs for " + id);
+    });
+
+    document.getElementById("trialEnabledBtn").addEventListener("click", (e) => {
+      const next = e.currentTarget.getAttribute("aria-pressed") !== "true";
+      e.currentTarget.setAttribute("aria-pressed", String(next));
+      e.currentTarget.textContent = next ? "Enabled" : "Disabled";
+    });
+
+    document.getElementById("onbFeeBtn").addEventListener("click", (e) => {
+      const next = e.currentTarget.getAttribute("aria-pressed") !== "true";
+      e.currentTarget.setAttribute("aria-pressed", String(next));
+      e.currentTarget.textContent = next ? "Active" : "Paused";
+    });
+
+    // Support URL params (?theme=c&view=admin&lang=hi) for deterministic visual QA captures
+    const qp = new URLSearchParams(window.location.search);
+    const qTheme = qp.get("theme");
+    if (qTheme && ["a", "b", "c"].includes(qTheme)) {
+      const btn = document.querySelector(`[data-set-theme="${qTheme}"]`);
+      if (btn) btn.click();
+    }
+    const qView = qp.get("view");
+    if (qView && ["dispatcher", "admin"].includes(qView)) {
+      const btn = document.querySelector(`[data-set-view="${qView}"]`);
+      if (btn) btn.click();
+    }
+    const qLang = qp.get("lang");
+    if (qLang && ["en", "hi"].includes(qLang)) {
+      applyLang(qLang);
+    }
+  </script>
+</body>
+</html>

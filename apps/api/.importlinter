@@ -1,0 +1,60 @@
+[importlinter]
+root_package = app
+include_external_packages = True
+
+[importlinter:contract:adr001_module_layers]
+name = ADR-001 one-way module dependency hierarchy (Shravan Care pure homecare)
+type = layers
+containers =
+    app.modules
+layers =
+    reporting
+    audit
+    notifications
+    seva
+    billing
+    identity
+    core
+
+[importlinter:contract:adr007_no_adapters_in_modules]
+name = ADR-007 modules and ports must never import concrete adapters directly
+type = forbidden
+source_modules =
+    app.modules
+    app.ports
+forbidden_modules =
+    app.adapters
+
+[importlinter:contract:adr007_no_vendor_sdks_in_modules]
+name = ADR-007 modules and ports must never import third-party vendor SDKs directly
+type = forbidden
+source_modules =
+    app.modules
+    app.ports
+forbidden_modules =
+    razorpay
+    boto3
+    botocore
+    firebase_admin
+    googlemaps
+    google
+    twilio
+    sentry_sdk
+    httpx
+
+[importlinter:contract:pure_hexagonal_phase2_domains]
+name = Phase 2 pure Hexagonal domain cores must never import web/ORM/infra frameworks
+type = forbidden
+source_modules =
+    app.modules.seva.home_audit
+    app.modules.seva.retrofit
+    app.modules.seva.career_ladder
+forbidden_modules =
+    fastapi
+    starlette
+    sqlalchemy
+    pydantic
+    app.database
+    app.settings
+    app.adapters
+    app.container

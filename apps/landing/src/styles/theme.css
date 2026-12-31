@@ -1,0 +1,150 @@
+/* Hallmark · v2.0.0 · shape: landing page · genre: editorial · theme: custom (by request) · posture: restrained · signature: Warm Clinical Command Tricity public site */
+/* critique: Direction C Warm Clinical Command tokens, 108 emergency strip, bilingual Devanagari safety, transparent pricing, zero card-in-card */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  /* Locked Direction C: Warm Clinical Command (warm ivory & deep forest-emerald) */
+  --canvas: #fbf8f3;
+  --surface: #fefcf9;
+  --surface-alt: #f4efe6;
+  --surface-disabled: #ede6da;
+  --hairline: #dfd7c8;
+  --ink: #1a1917;
+  --ink-muted: #5c5549;
+  --ink-disabled: #5c5549;
+  --primary: #0f5132;
+  --primary-hover: #0b3d26;
+  --on-primary: #fbf8f3;
+  --als: #b42318;
+  --als-hover: #911c13;
+  --warn: #c2410c;
+  --ok: #067647;
+  --font-body: "IBM Plex Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-hi: "Noto Sans Devanagari", "IBM Plex Sans", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", "IBM Plex Sans", monospace;
+}
+
+html,
+body {
+  background-color: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 16px;
+  line-height: 1.55;
+  overflow-x: clip;
+  -webkit-font-smoothing: antialiased;
+}
+
+html[lang="hi"],
+html[lang="hi"] body {
+  font-family: var(--font-hi);
+  line-height: 1.65;
+}
+
+html[lang="hi"] h1 {
+  line-height: 1.36;
+  text-wrap: balance;
+}
+
+html[lang="hi"] h2 {
+  line-height: 1.38;
+  text-wrap: balance;
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+  font-family: var(--font-mono);
+}
+
+.panel {
+  background-color: var(--surface);
+  border: 1px solid var(--hairline);
+  border-radius: 10px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 44px;
+  padding: 0.55rem 1.1rem;
+  border-radius: 8px;
+  border: 1px solid var(--hairline);
+  background-color: var(--surface);
+  color: var(--ink);
+  font-weight: 500;
+  font-size: 0.95rem;
+  cursor: pointer;
+  transition: transform 120ms ease-out, background-color 120ms ease-out;
+}
+
+.btn:hover:not(:disabled) {
+  background-color: var(--surface-alt);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  background-color: var(--surface-disabled);
+  color: var(--ink-disabled);
+  border-color: var(--hairline);
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background-color: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--primary-hover);
+}
+
+.btn-emergency {
+  background-color: var(--als);
+  border-color: var(--als);
+  color: var(--on-primary);
+}
+
+.btn-emergency:hover:not(:disabled) {
+  background-color: var(--als-hover);
+}
+
+.field-input {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.55rem 0.85rem;
+  border-radius: 8px;
+  border: 1px solid var(--hairline);
+  background-color: var(--surface);
+  color: var(--ink);
+  font-size: 0.95rem;
+}
+
+.field-input:disabled {
+  background-color: var(--surface-disabled);
+  color: var(--ink-disabled);
+  cursor: not-allowed;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--primary);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

@@ -1,0 +1,172 @@
+/* Hallmark · v2.0.0 · shape: app screen · genre: modern-minimal · theme: custom (by request) · posture: restrained · signature: Warm Clinical Command Tricity console */
+/* critique: Direction C Warm Clinical Command locked tokens, flat 1px hairlines, tabular telemetry, bilingual Devanagari line-height safety, zero card-in-card */
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-sans: "IBM Plex Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, monospace;
+  --canvas: #FBF8F3;
+  --surface-1: #FFFEFC;
+  --surface-2: #F4EFE6;
+  --hairline: #DFD7C8;
+  --ink: #1A1917;
+  --ink-muted: #5C5549;
+  --primary: #0F5132;
+  --primary-hover: #0B3D26;
+  --on-primary: #FBF8F3;
+  --focus-ring: #0F5132;
+  --status-als: #B42318;
+  --status-als-bg: #FEF3F2;
+  --status-bls: #B54708;
+  --status-bls-bg: #FFFAEB;
+  --status-ptv: #175CD3;
+  --status-ptv-bg: #EFF8FF;
+  --status-hearse: #57534E;
+  --status-hearse-bg: #F5F5F4;
+  --status-ok: #067647;
+  --status-ok-bg: #ECFDF3;
+  --status-warn: #C2410C;
+  --status-warn-bg: #FFF7ED;
+  --map-grid: #EAE2D3;
+  --map-road: #D6CBB8;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 20px;
+  --space-6: 24px;
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --lh-body: 1.5;
+}
+
+html[lang="hi"] {
+  --lh-body: 1.65;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  overflow-x: clip;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  font-size: 16px;
+  line-height: var(--lh-body);
+}
+
+.tabular {
+  font-family: var(--font-mono);
+  font-variant-numeric: tabular-nums;
+}
+
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+
+button:disabled,
+input:disabled,
+select:disabled,
+textarea:disabled {
+  opacity: 0.48;
+  cursor: not-allowed;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-2);
+  min-height: 44px;
+  padding: var(--space-2) var(--space-4);
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--hairline);
+  background: var(--surface-2);
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: transform 120ms ease-out, opacity 120ms ease-out;
+}
+
+.btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.btn-primary {
+  background: var(--primary);
+  border-color: var(--primary);
+  color: var(--on-primary);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--primary-hover);
+}
+
+.btn-tab-active {
+  background: var(--status-ok-bg);
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.btn-danger {
+  background: var(--status-als-bg);
+  border-color: var(--status-als);
+  color: var(--status-als);
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-1) var(--space-2);
+  border-radius: var(--radius-sm);
+  font-size: 13px;
+  font-weight: 500;
+  border: 1px solid var(--hairline);
+  white-space: nowrap;
+}
+
+.badge-als { background: var(--status-als-bg); color: var(--status-als); border-color: var(--status-als); }
+.badge-bls { background: var(--status-bls-bg); color: var(--status-bls); border-color: var(--status-bls); }
+.badge-ptv { background: var(--status-ptv-bg); color: var(--status-ptv); border-color: var(--status-ptv); }
+.badge-hearse { background: var(--status-hearse-bg); color: var(--status-hearse); border-color: var(--status-hearse); }
+.badge-ok { background: var(--status-ok-bg); color: var(--status-ok); border-color: var(--status-ok); }
+.badge-warn { background: var(--status-warn-bg); color: var(--status-warn); border-color: var(--status-warn); }
+
+.panel {
+  background: var(--surface-1);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-md);
+}
+
+.field-input {
+  width: 100%;
+  min-height: 44px;
+  padding: var(--space-2) var(--space-3);
+  background: var(--surface-1);
+  border: 1px solid var(--hairline);
+  border-radius: var(--radius-sm);
+  color: var(--ink);
+  font-size: 14px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition: none !important;
+    animation: none !important;
+  }
+}
