@@ -2,7 +2,7 @@
 
 resource "aws_sns_topic" "ops_alerts" {
   name              = "av-${var.environment}-ops-alerts"
-  kms_master_key_id = "alias/aws/sns"
+  kms_master_key_id = aws_kms_key.storage.arn
 }
 
 resource "aws_sns_topic_subscription" "ops_email" {
