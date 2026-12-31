@@ -4,6 +4,8 @@ import { CLINICAL_PILLARS, COPY, SHRAVAN_PLANS, type Locale } from "./content";
 import { ErrorBoundary } from "./components/ErrorBoundary";
 import { ContactPage, PrivacyPage, RefundPolicyPage, TermsPage } from "./pages/LegalPages";
 
+const WEB_APP_URL = (import.meta.env.VITE_WEB_APP_URL as string | undefined)?.replace(/\/+$/, "");
+
 function NotFoundPage() {
   return (
     <article className="max-w-xl mx-auto px-4 sm:px-6 py-16 text-center flex flex-col gap-4">
@@ -344,6 +346,15 @@ export function App() {
                 <Link to="/#safety" className="hidden md:inline-block px-2 py-2 text-ink hover:text-primary font-medium">
                   {c.navSafety}
                 </Link>
+                {WEB_APP_URL && (
+                  <a
+                    href={`${WEB_APP_URL}/login`}
+                    rel="noopener noreferrer"
+                    className="hidden sm:inline-block px-2 py-2 text-ink hover:text-primary font-medium whitespace-nowrap"
+                  >
+                    {locale === "hi" ? "कंसोल" : "Console"}
+                  </a>
+                )}
                 <button
                   type="button"
                   className="btn text-sm whitespace-nowrap px-3"

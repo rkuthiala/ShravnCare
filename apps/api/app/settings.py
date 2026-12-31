@@ -6,7 +6,7 @@ import re
 from functools import lru_cache
 from typing import Literal
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import AliasChoices, Field, field_validator, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 _HEX_PATTERN = re.compile(r"^[0-9a-fA-F]+$")
@@ -29,7 +29,10 @@ class Settings(BaseSettings):
 
     api_host: str = "0.0.0.0"  # noqa: S104  # nosec B104
     api_port: int = 8000
-    allowed_origins: str = "http://localhost:3000"
+    allowed_origins: str = Field(
+        default="http://localhost:3000",
+        validation_alias=AliasChoices("ALLOWED_ORIGINS", "CORS_ORIGINS"),
+    )
 
     jwt_secret: str = Field(default=_DEFAULT_DEV_JWT)
     jwt_access_token_expire_minutes: int = 15
@@ -70,6 +73,15 @@ class Settings(BaseSettings):
     google_maps_api_key: str = ""
     aws_region: str = "ap-south-1"
     aws_s3_bucket_documents: str = ""
+
+    @field_validator("database_url")
+    @classmethod
+    def normalize_database_url(cls, value: str) -> str:
+        if value.startswith("postgres://"):
+            return "postgresql+asyncpg://" + value.removeprefix("postgres://")
+        if value.startswith("postgresql://"):
+            return "postgresql+asyncpg://" + value.removeprefix("postgresql://")
+        return value
 
     @field_validator("jwt_secret")
     @classmethod
