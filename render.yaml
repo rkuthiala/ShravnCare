@@ -1,0 +1,64 @@
+# Render 1-Click Full-Stack Staging Blueprint for ShravnCare
+# Region: Singapore (closest low-latency Render region to India)
+# Zero secrets stored in git: JWT_SECRET and CORS_ORIGINS are sync: false prompts.
+
+databases:
+  - name: shravncare-pg16
+    databaseName: shravncare
+    user: shravncare
+    postgresMajorVersion: "16"
+    region: singapore
+    plan: basic-256mb
+
+services:
+  - type: keyvalue
+    name: shravncare-redis
+    region: singapore
+    plan: starter
+    maxmemoryPolicy: allkeys-lru
+    ipAllowList: []
+
+  - type: web
+    name: shravncare-api
+    runtime: python
+    region: singapore
+    plan: starter
+    rootDir: apps/api
+    buildCommand: pip install --no-cache-dir .
+    preDeployCommand: alembic upgrade head
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT --workers 2
+    healthCheckPath: /readyz
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: APP_ENV
+        value: staging
+      - key: DEBUG
+        value: "false"
+      - key: PERSISTENCE_MODE
+        value: postgres
+      - key: ADAPTER_MODE
+        value: fake
+      - key: DATABASE_URL
+        fromDatabase:
+          name: shravncare-pg16
+          property: connectionString
+      - key: REDIS_URL
+        fromService:
+          type: keyvalue
+          name: shravncare-redis
+          property: connectionString
+      - key: CELERY_BROKER_URL
+        fromService:
+          type: keyvalue
+          name: shravncare-redis
+          property: connectionString
+      - key: CELERY_RESULT_BACKEND
+        fromService:
+          type: keyvalue
+          name: shravncare-redis
+          property: connectionString
+      - key: JWT_SECRET
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
