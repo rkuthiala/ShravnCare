@@ -19,22 +19,22 @@ class EnvConfig {
   final String appEnv;
 
   factory EnvConfig.fromEnvironment() {
-    return EnvConfig(
-      apiBaseUrl: const String.fromEnvironment(
+    return const EnvConfig(
+      apiBaseUrl: String.fromEnvironment(
         'API_BASE_URL',
         defaultValue: 'http://localhost:8000',
       ),
-      wsUrl: const String.fromEnvironment(
+      wsUrl: String.fromEnvironment(
         'WS_URL',
         defaultValue: 'ws://localhost:8000/v1/realtime/ws',
       ),
-      tenantBrandId: const String.fromEnvironment(
+      tenantBrandId: String.fromEnvironment(
         'TENANT_BRAND_ID',
         defaultValue: 'shravan-care',
       ),
-      googleClientId: const String.fromEnvironment('GOOGLE_CLIENT_ID', defaultValue: ''),
-      sentryDsn: const String.fromEnvironment('SENTRY_DSN', defaultValue: ''),
-      appEnv: const String.fromEnvironment('APP_ENV', defaultValue: 'development'),
+      googleClientId: String.fromEnvironment('GOOGLE_CLIENT_ID', defaultValue: ''),
+      sentryDsn: String.fromEnvironment('SENTRY_DSN', defaultValue: ''),
+      appEnv: String.fromEnvironment('APP_ENV', defaultValue: 'development'),
     );
   }
 

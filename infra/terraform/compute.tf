@@ -41,11 +41,13 @@ resource "aws_iam_role_policy" "ecs_execution_secrets" {
   })
 }
 
+# trivy:ignore:AVD-AWS-0053 Intentional internet-facing HTTPS API ALB (TLS 1.3 enforced on listener)
 resource "aws_lb" "api" {
-  name               = "av-${var.environment}-api-alb"
-  load_balancer_type = "application"
-  subnets            = aws_subnet.public[*].id
-  security_groups    = [aws_security_group.alb.id]
+  name                       = "av-${var.environment}-api-alb"
+  load_balancer_type         = "application"
+  drop_invalid_header_fields = true
+  subnets                    = aws_subnet.public[*].id
+  security_groups            = [aws_security_group.alb.id]
 }
 
 resource "aws_lb_target_group" "api" {

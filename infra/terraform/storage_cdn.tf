@@ -1,3 +1,9 @@
+resource "aws_kms_key" "storage" {
+  description             = "Customer-managed KMS key for ShravnCare S3 storage buckets"
+  deletion_window_in_days = 30
+  enable_key_rotation     = true
+}
+
 resource "aws_s3_bucket" "kyc_docs" {
   bucket = "av-${var.environment}-kyc-docs-${var.aws_region}"
 }
@@ -14,7 +20,8 @@ resource "aws_s3_bucket_server_side_encryption_configuration" "kyc_docs" {
   bucket = aws_s3_bucket.kyc_docs.id
   rule {
     apply_server_side_encryption_by_default {
-      sse_algorithm = "AES256"
+      sse_algorithm     = "aws:kms"
+      kms_master_key_id = aws_kms_key.storage.arn
     }
   }
 }
@@ -31,6 +38,16 @@ resource "aws_s3_bucket_public_access_block" "web_static" {
   restrict_public_buckets = true
 }
 
+resource "aws_s3_bucket_server_side_encryption_configuration" "web_static" {
+  bucket = aws_s3_bucket.web_static.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm     = "aws:kms"
+      kms_master_key_id = aws_kms_key.storage.arn
+    }
+  }
+}
+
 resource "aws_s3_bucket" "landing_static" {
   bucket = "av-${var.environment}-landing-static-${var.aws_region}"
 }
@@ -41,6 +58,16 @@ resource "aws_s3_bucket_public_access_block" "landing_static" {
   block_public_policy     = true
   ignore_public_acls      = true
   restrict_public_buckets = true
+}
+
+resource "aws_s3_bucket_server_side_encryption_configuration" "landing_static" {
+  bucket = aws_s3_bucket.landing_static.id
+  rule {
+    apply_server_side_encryption_by_default {
+      sse_algorithm     = "aws:kms"
+      kms_master_key_id = aws_kms_key.storage.arn
+    }
+  }
 }
 
 resource "aws_cloudfront_response_headers_policy" "security" {
@@ -82,10 +109,12 @@ resource "aws_cloudfront_origin_access_control" "static" {
   signing_protocol                  = "sigv4"
 }
 
+# trivy:ignore:AVD-AWS-0011 WAFv2 Web ACL (us-east-1) attached via var.cloudfront_waf_acl_arn in production
 resource "aws_cloudfront_distribution" "landing" {
   enabled             = true
   default_root_object = "index.html"
   price_class         = "PriceClass_200"
+  web_acl_id          = var.cloudfront_waf_acl_arn
 
   origin {
     domain_name              = aws_s3_bucket.landing_static.bucket_regional_domain_name

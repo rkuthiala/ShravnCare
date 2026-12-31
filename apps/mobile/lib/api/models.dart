@@ -1,4 +1,4 @@
-/// Typed Dart DTOs matching ShravnCare API (`apps/api/openapi.json`).
+// Typed Dart DTOs matching ShravnCare API (`apps/api/openapi.json`).
 
 class AuthSession {
   const AuthSession({

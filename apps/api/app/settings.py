@@ -27,7 +27,7 @@ class Settings(BaseSettings):
     app_version: str = "2.0.0"
     debug: bool = False
 
-    api_host: str = "0.0.0.0"  # noqa: S104
+    api_host: str = "0.0.0.0"  # noqa: S104  # nosec B104
     api_port: int = 8000
     allowed_origins: str = "http://localhost:3000"
 

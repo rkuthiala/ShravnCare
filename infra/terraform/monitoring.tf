@@ -1,7 +1,8 @@
 # CloudWatch SLO alarms aligned to docs/governance/telemetry-baseline.md
 
 resource "aws_sns_topic" "ops_alerts" {
-  name = "av-${var.environment}-ops-alerts"
+  name              = "av-${var.environment}-ops-alerts"
+  kms_master_key_id = "alias/aws/sns"
 }
 
 resource "aws_sns_topic_subscription" "ops_email" {

@@ -71,3 +71,9 @@ variable "monthly_budget_usd" {
   type        = string
   default     = "350"
 }
+
+variable "cloudfront_waf_acl_arn" {
+  description = "Optional AWS WAFv2 Web ACL ARN (us-east-1) attached to CloudFront."
+  type        = string
+  default     = null
+}

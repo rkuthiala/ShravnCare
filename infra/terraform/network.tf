@@ -19,7 +19,7 @@ resource "aws_subnet" "public" {
   vpc_id                  = aws_vpc.main.id
   cidr_block              = cidrsubnet(var.vpc_cidr, 8, count.index)
   availability_zone       = data.aws_availability_zones.available.names[count.index]
-  map_public_ip_on_launch = true
+  map_public_ip_on_launch = false
   tags                    = { Name = "av-${var.environment}-public-${count.index + 1}" }
 }
 
@@ -84,10 +84,11 @@ resource "aws_security_group" "alb" {
   }
 
   egress {
-    from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
-    cidr_blocks = ["0.0.0.0/0"]
+    description     = "Forward API traffic from ALB to ECS tasks on port 8000"
+    from_port       = 8000
+    to_port         = 8000
+    protocol        = "tcp"
+    security_groups = [aws_security_group.ecs.id]
   }
 }
 
@@ -104,9 +105,19 @@ resource "aws_security_group" "ecs" {
   }
 
   egress {
+    description = "Private VPC egress to Postgres 16 and Redis 7"
     from_port   = 0
-    to_port     = 0
-    protocol    = "-1"
+    to_port     = 65535
+    protocol    = "tcp"
+    cidr_blocks = [var.vpc_cidr]
+  }
+
+  # trivy:ignore:AVD-AWS-0104 Outbound HTTPS to Razorpay, MSG91, WhatsApp, and AWS APIs via NAT
+  egress {
+    description = "Outbound HTTPS APIs via NAT Gateway"
+    from_port   = 443
+    to_port     = 443
+    protocol    = "tcp"
     cidr_blocks = ["0.0.0.0/0"]
   }
 }
