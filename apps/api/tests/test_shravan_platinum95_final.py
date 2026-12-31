@@ -1461,7 +1461,9 @@ async def test_platinum95_final_95_plus_sweep() -> None:
         seva.visits.complete_visit(visit_id=v.id, actor_user_id=aid)
     # Upload biowaste & complete
     seva.visits.upload_biowaste_photo(visit_id=v.id, biowaste_photo_key="bmw/ok.jpg")
-    comp = seva.visits.complete_visit(visit_id=v.id, actor_user_id=aid, now=slot_s + timedelta(hours=2))
+    comp = seva.visits.complete_visit(
+        visit_id=v.id, actor_user_id=aid, now=datetime.now(tz=UTC) + timedelta(minutes=20)
+    )
     assert comp.status == CareVisitStatus.COMPLETED
     price_c, comp_at = seva.visits.find_eligible_visit1_for_credit(tenant_id=tid, household_id=hh.id)
     assert price_c > 0 and comp_at is not None
