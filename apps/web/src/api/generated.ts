@@ -55,6 +55,8 @@ export interface VerifyOtpRequest {
   phone_e164: string;
   request_id: string;
   otp: string;
+  dpdp_consent_accepted?: boolean;
+  policy_version?: string;
 }
 
 export interface GoogleLoginRequest {

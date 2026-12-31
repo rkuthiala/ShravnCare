@@ -153,3 +153,41 @@ class IdentityRepo:
             },
         )
         return cid
+
+    async def list_dpdp_consents(
+        self,
+        session: AsyncSession,
+        *,
+        user_id: UUID,
+    ) -> list[dict[str, object]]:
+        await set_user_context(session, user_id)
+        rows = (
+            (
+                await session.execute(
+                    text(
+                        """
+                        SELECT uc.id, uc.purpose::text AS purpose, uc.action::text AS action,
+                               ct.version AS policy_version, uc.created_at
+                        FROM user_consents uc
+                        JOIN consent_texts ct ON ct.id = uc.consent_text_id
+                        WHERE uc.user_id = :uid
+                        ORDER BY uc.created_at DESC
+                        LIMIT 50
+                        """
+                    ),
+                    {"uid": str(user_id)},
+                )
+            )
+            .mappings()
+            .all()
+        )
+        return [
+            {
+                "id": str(r["id"]),
+                "purpose": str(r["purpose"]),
+                "action": str(r["action"]),
+                "policy_version": str(r["policy_version"]),
+                "recorded_at": r["created_at"].isoformat(),
+            }
+            for r in rows
+        ]

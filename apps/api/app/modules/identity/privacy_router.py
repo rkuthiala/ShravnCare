@@ -43,7 +43,20 @@ class ConsentRevokeResponse(BaseModel):
     user_id: str
     purpose: str
     action: str
+    policy_version: str
     revoked_at: str
+
+
+class ConsentReceiptResponse(BaseModel):
+    id: str
+    purpose: str
+    action: str
+    policy_version: str
+    recorded_at: str
+
+
+class ConsentReceiptListResponse(BaseModel):
+    items: list[ConsentReceiptResponse]
 
 
 class CreateDataRequestBody(BaseModel):
@@ -60,6 +73,10 @@ class DataRequestResponse(BaseModel):
     created_at: str
 
 
+class DataRequestListResponse(BaseModel):
+    items: list[DataRequestResponse]
+
+
 def _get_store(request: Request) -> dict[UUID, _StoredDataRequest]:
     store: dict[UUID, _StoredDataRequest] | None = getattr(
         request.app.state, "privacy_data_requests", None
@@ -68,6 +85,34 @@ def _get_store(request: Request) -> dict[UUID, _StoredDataRequest]:
         store = {}
         request.app.state.privacy_data_requests = store
     return store
+
+
+def record_in_memory_consent(
+    request: Request,
+    *,
+    user_id: UUID,
+    purpose: str,
+    action: str,
+    policy_version: str = "2026-01",
+    recorded_at: datetime | None = None,
+) -> ConsentReceiptResponse:
+    """Append a timestamped, policy-versioned DPDP consent receipt in memory mode."""
+    store: dict[UUID, list[ConsentReceiptResponse]] | None = getattr(
+        request.app.state, "privacy_consent_receipts", None
+    )
+    if store is None:
+        store = {}
+        request.app.state.privacy_consent_receipts = store
+    ts = recorded_at or datetime.now(tz=UTC)
+    receipt = ConsentReceiptResponse(
+        id=str(uuid4()),
+        purpose=purpose,
+        action=action,
+        policy_version=policy_version,
+        recorded_at=ts.isoformat(),
+    )
+    store.setdefault(user_id, []).insert(0, receipt)
+    return receipt
 
 
 def _extract_reason(evidence: object) -> str:
@@ -83,6 +128,35 @@ def _extract_reason(evidence: object) -> str:
     return ""
 
 
+@privacy_router.get("/consents", response_model=ConsentReceiptListResponse)
+async def list_my_consents(
+    request: Request,
+    ctx: AuthDep,
+) -> ConsentReceiptListResponse:
+    """List timestamped, policy-versioned DPDP consent receipts for the authenticated user."""
+    if request.app.state.settings.persistence_mode == "postgres":
+        async with request.app.state.session_factory() as session:
+            rows = await request.app.state.identity_repo.list_dpdp_consents(
+                session, user_id=ctx.user_id
+            )
+        return ConsentReceiptListResponse(
+            items=[
+                ConsentReceiptResponse(
+                    id=str(r["id"]),
+                    purpose=str(r["purpose"]),
+                    action=str(r["action"]),
+                    policy_version=str(r["policy_version"]),
+                    recorded_at=str(r["recorded_at"]),
+                )
+                for r in rows
+            ]
+        )
+    store: dict[UUID, list[ConsentReceiptResponse]] = getattr(
+        request.app.state, "privacy_consent_receipts", {}
+    )
+    return ConsentReceiptListResponse(items=list(store.get(ctx.user_id, [])))
+
+
 @privacy_router.post("/consents/revoke", response_model=ConsentRevokeResponse)
 async def revoke_consent(
     body: ConsentRevokeRequest,
@@ -91,6 +165,7 @@ async def revoke_consent(
 ) -> ConsentRevokeResponse:
     """Data Principal revokes non-statutory consent under DPDP Act 2023."""
     now = datetime.now(tz=UTC)
+    policy_version = "2026-01"
     if request.app.state.settings.persistence_mode == "postgres":
         async with request.app.state.session_factory() as session:
             await request.app.state.identity_repo.record_dpdp_consent(
@@ -99,8 +174,18 @@ async def revoke_consent(
                 tenant_id=ctx.tenant_id,
                 purpose=body.purpose,
                 action="revoked",
+                policy_version=policy_version,
             )
             await session.commit()
+    else:
+        record_in_memory_consent(
+            request,
+            user_id=ctx.user_id,
+            purpose=body.purpose,
+            action="withdrawn",
+            policy_version=policy_version,
+            recorded_at=now,
+        )
     audit = getattr(request.app.state, "audit_service", None)
     if audit is not None:
         audit.record_audit(
@@ -116,6 +201,7 @@ async def revoke_consent(
         user_id=str(ctx.user_id),
         purpose=body.purpose,
         action="revoked",
+        policy_version=policy_version,
         revoked_at=now.isoformat(),
     )
 
@@ -191,11 +277,11 @@ async def create_data_request(
     )
 
 
-@privacy_router.get("/data-requests", response_model=list[DataRequestResponse])
+@privacy_router.get("/data-requests", response_model=DataRequestListResponse)
 async def list_my_data_requests(
     request: Request,
     ctx: AuthDep,
-) -> list[DataRequestResponse]:
+) -> DataRequestListResponse:
     """List ONLY the authenticated user's own DPDP data requests."""
     if request.app.state.settings.persistence_mode == "postgres":
         async with request.app.state.session_factory() as session:
@@ -217,32 +303,36 @@ async def list_my_data_requests(
                 .mappings()
                 .all()
             )
-        return [
-            DataRequestResponse(
-                id=str(r["id"]),
-                user_id=str(r["user_id"]),
-                kind=str(r["kind"]),
-                status=str(r["status"]),
-                reason=_extract_reason(r["evidence"]),
-                created_at=r["created_at"].isoformat(),
-            )
-            for r in rows
-        ]
+        return DataRequestListResponse(
+            items=[
+                DataRequestResponse(
+                    id=str(r["id"]),
+                    user_id=str(r["user_id"]),
+                    kind=str(r["kind"]),
+                    status=str(r["status"]),
+                    reason=_extract_reason(r["evidence"]),
+                    created_at=r["created_at"].isoformat(),
+                )
+                for r in rows
+            ]
+        )
 
     store = _get_store(request)
     mine = [r for r in store.values() if r.user_id == ctx.user_id]
     mine.sort(key=lambda r: r.created_at, reverse=True)
-    return [
-        DataRequestResponse(
-            id=str(r.id),
-            user_id=str(r.user_id),
-            kind=r.kind,
-            status=r.status,
-            reason=r.reason,
-            created_at=r.created_at.isoformat(),
-        )
-        for r in mine
-    ]
+    return DataRequestListResponse(
+        items=[
+            DataRequestResponse(
+                id=str(r.id),
+                user_id=str(r.user_id),
+                kind=r.kind,
+                status=r.status,
+                reason=r.reason,
+                created_at=r.created_at.isoformat(),
+            )
+            for r in mine
+        ]
+    )
 
 
 @privacy_router.get("/data-requests/{request_id}", response_model=DataRequestResponse)

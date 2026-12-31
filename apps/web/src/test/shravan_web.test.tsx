@@ -275,6 +275,9 @@ describe("ShravnCare Web Console (Platinum-95 Suite)", () => {
     await waitFor(() => expect(screen.getByLabelText(/6-digit OTP/i)).toBeInTheDocument());
 
     fireEvent.change(screen.getByLabelText(/6-digit OTP/i), { target: { value: "123456" } });
+    const dpdpBox = screen.getByRole("checkbox") as HTMLInputElement;
+    expect(dpdpBox.checked).toBe(false);
+    fireEvent.click(dpdpBox);
     fireEvent.click(screen.getByRole("button", { name: /Verify and sign in/i }));
     await waitFor(() => expect(screen.getByText(/ShravnCare Clinical Operations/i)).toBeInTheDocument());
 

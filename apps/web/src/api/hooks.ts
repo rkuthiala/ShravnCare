@@ -1,5 +1,6 @@
 /** TanStack Query hooks backed strictly by apiClient. */
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { useOptionalTenantId } from "../features/auth/AuthProvider";
 import { apiClient } from "./client";
 import type {
   AutoOutreachToggleRequest,
@@ -23,13 +24,26 @@ import type {
 export const queryKeys = {
   health: ["health"] as const,
   careOps: (tenantId: string | null) => ["reporting", "care-ops", tenantId ?? "none"] as const,
-  financials: ["reporting", "financials"] as const,
+  financials: (tenantId: string | null = null) =>
+    ["reporting", "financials", tenantId ?? "none"] as const,
   sevaPlans: ["seva", "plans"] as const,
   sevaCatalog: ["seva", "catalog"] as const,
-  escalations: ["seva", "escalations"] as const,
-  slaBreaches: ["seva", "sla-breaches"] as const,
-  gigLedger: ["billing", "gig-ledger"] as const,
-  partnerLedger: ["billing", "partner-ledger"] as const,
+  escalations: (tenantId: string | null = null) =>
+    ["seva", "escalations", tenantId ?? "none"] as const,
+  slaBreaches: (tenantId: string | null = null) =>
+    ["seva", "sla-breaches", tenantId ?? "none"] as const,
+  gigLedger: (tenantId: string | null = null) =>
+    ["billing", "gig-ledger", tenantId ?? "none"] as const,
+  partnerLedger: (tenantId: string | null = null) =>
+    ["billing", "partner-ledger", tenantId ?? "none"] as const,
+  homeAudits: (tenantId: string | null = null) =>
+    ["seva", "home-audits", tenantId ?? "none"] as const,
+  retrofits: (tenantId: string | null = null) =>
+    ["seva", "retrofits", tenantId ?? "none"] as const,
+  careerExceptions: (tenantId: string | null = null) =>
+    ["seva", "career", "exceptions", tenantId ?? "none"] as const,
+  privacyConsents: (tenantId: string | null = null) =>
+    ["privacy", "consents", tenantId ?? "none"] as const,
   autoOutreachConfig: ["core", "auto-outreach-config"] as const,
 };
 
@@ -48,8 +62,9 @@ export function useCareOpsSummary(tenantId: string | null = null, enabled = true
 }
 
 export function useFinancialSummary(enabled = true) {
+  const tenantId = useOptionalTenantId();
   return useQuery({
-    queryKey: queryKeys.financials,
+    queryKey: queryKeys.financials(tenantId),
     queryFn: () => apiClient.getFinancialSummary(),
     enabled,
     staleTime: 30_000,
@@ -66,27 +81,41 @@ export function useSevaCatalog() {
 }
 
 export function useEmergencyEscalations() {
-  return useQuery({ queryKey: queryKeys.escalations, queryFn: () => apiClient.listEmergencyEscalations(), staleTime: 10_000, retry: false });
+  const tenantId = useOptionalTenantId();
+  return useQuery({
+    queryKey: queryKeys.escalations(tenantId),
+    queryFn: () => apiClient.listEmergencyEscalations(),
+    staleTime: 10_000,
+    retry: false,
+  });
 }
 
 export function useSlaBreaches() {
-  return useQuery({ queryKey: queryKeys.slaBreaches, queryFn: () => apiClient.listSlaBreaches(), staleTime: 15_000, retry: false });
+  const tenantId = useOptionalTenantId();
+  return useQuery({
+    queryKey: queryKeys.slaBreaches(tenantId),
+    queryFn: () => apiClient.listSlaBreaches(),
+    staleTime: 15_000,
+    retry: false,
+  });
 }
 
 export function useTriggerEmergencyEscalation() {
   const qc = useQueryClient();
+  const tenantId = useOptionalTenantId();
   return useMutation({
     mutationFn: (body: EmergencyEscalationRequest) => apiClient.triggerEmergencyEscalation(body),
     onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: queryKeys.escalations });
-      void qc.invalidateQueries({ queryKey: queryKeys.slaBreaches });
+      void qc.invalidateQueries({ queryKey: queryKeys.escalations(tenantId) });
+      void qc.invalidateQueries({ queryKey: queryKeys.slaBreaches(tenantId) });
     },
   });
 }
 
 export function useGigLedgerEntries(limit = 50, offset = 0) {
+  const tenantId = useOptionalTenantId();
   return useQuery({
-    queryKey: [...queryKeys.gigLedger, limit, offset] as const,
+    queryKey: [...queryKeys.gigLedger(tenantId), limit, offset] as const,
     queryFn: () => apiClient.listGigServiceFees(limit, offset),
     staleTime: 15_000,
     retry: false,
@@ -95,18 +124,20 @@ export function useGigLedgerEntries(limit = 50, offset = 0) {
 
 export function useRecordGigServiceFee() {
   const qc = useQueryClient();
+  const tenantId = useOptionalTenantId();
   return useMutation({
     mutationFn: (body: GigServiceFeeRequest) => apiClient.recordGigServiceFee(body),
     onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: queryKeys.gigLedger });
-      void qc.invalidateQueries({ queryKey: queryKeys.financials });
+      void qc.invalidateQueries({ queryKey: queryKeys.gigLedger(tenantId) });
+      void qc.invalidateQueries({ queryKey: queryKeys.financials(tenantId) });
     },
   });
 }
 
 export function usePartnerAttributions(limit = 50, offset = 0) {
+  const tenantId = useOptionalTenantId();
   return useQuery({
-    queryKey: [...queryKeys.partnerLedger, limit, offset] as const,
+    queryKey: [...queryKeys.partnerLedger(tenantId), limit, offset] as const,
     queryFn: () => apiClient.listPartnerAttributions(limit, offset),
     staleTime: 15_000,
     retry: false,
@@ -115,34 +146,37 @@ export function usePartnerAttributions(limit = 50, offset = 0) {
 
 export function useBulkReleaseCleanPartnerPayouts() {
   const qc = useQueryClient();
+  const tenantId = useOptionalTenantId();
   return useMutation({
     mutationFn: () => apiClient.bulkReleaseCleanPartnerPayouts(),
     onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: queryKeys.partnerLedger });
-      void qc.invalidateQueries({ queryKey: queryKeys.financials });
+      void qc.invalidateQueries({ queryKey: queryKeys.partnerLedger(tenantId) });
+      void qc.invalidateQueries({ queryKey: queryKeys.financials(tenantId) });
     },
   });
 }
 
 export function useRecordPartnerAttribution() {
   const qc = useQueryClient();
+  const tenantId = useOptionalTenantId();
   return useMutation({
     mutationFn: (body: PartnerAttributionRequest) => apiClient.recordPartnerAttribution(body),
     onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: queryKeys.partnerLedger });
-      void qc.invalidateQueries({ queryKey: queryKeys.financials });
+      void qc.invalidateQueries({ queryKey: queryKeys.partnerLedger(tenantId) });
+      void qc.invalidateQueries({ queryKey: queryKeys.financials(tenantId) });
     },
   });
 }
 
 export function useEvaluatePartnerRetention() {
   const qc = useQueryClient();
+  const tenantId = useOptionalTenantId();
   return useMutation({
     mutationFn: (vars: { attributionId: string; active: boolean; paidRetentionDays?: number }) =>
       apiClient.evaluatePartnerRetention(vars.attributionId, vars.active, vars.paidRetentionDays),
     onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: queryKeys.partnerLedger });
-      void qc.invalidateQueries({ queryKey: queryKeys.financials });
+      void qc.invalidateQueries({ queryKey: queryKeys.partnerLedger(tenantId) });
+      void qc.invalidateQueries({ queryKey: queryKeys.financials(tenantId) });
     },
   });
 }
@@ -290,8 +324,9 @@ export function useSetSevaAvailability() {
 }
 
 export function useHomeAudits(limit = 50, offset = 0) {
+  const tenantId = useOptionalTenantId();
   return useQuery({
-    queryKey: ["seva", "home-audits", limit, offset] as const,
+    queryKey: [...queryKeys.homeAudits(tenantId), limit, offset] as const,
     queryFn: () => apiClient.listHomeAudits(limit, offset),
     staleTime: 15_000,
     retry: false,
@@ -310,17 +345,19 @@ export function usePublicNriReport(token: string) {
 
 export function useDispatchRetrofit() {
   const qc = useQueryClient();
+  const tenantId = useOptionalTenantId();
   return useMutation({
     mutationFn: (vars: { orderId: string; partnerVendorName: string }) =>
       apiClient.dispatchRetrofit(vars.orderId, vars.partnerVendorName),
     onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ["seva", "retrofits"] });
+      void qc.invalidateQueries({ queryKey: queryKeys.retrofits(tenantId) });
     },
   });
 }
 
 export function useUploadRetrofitProofPhoto() {
   const qc = useQueryClient();
+  const tenantId = useOptionalTenantId();
   return useMutation({
     mutationFn: (vars: {
       orderId: string;
@@ -329,24 +366,26 @@ export function useUploadRetrofitProofPhoto() {
       file: File;
     }) => apiClient.uploadRetrofitProofPhoto(vars.orderId, vars.proofKind, vars.caption, vars.file),
     onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ["seva", "retrofits"] });
+      void qc.invalidateQueries({ queryKey: queryKeys.retrofits(tenantId) });
     },
   });
 }
 
 export function useCompleteRetrofit() {
   const qc = useQueryClient();
+  const tenantId = useOptionalTenantId();
   return useMutation({
     mutationFn: (orderId: string) => apiClient.completeRetrofit(orderId),
     onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ["seva", "retrofits"] });
+      void qc.invalidateQueries({ queryKey: queryKeys.retrofits(tenantId) });
     },
   });
 }
 
 export function useCareerExceptions() {
+  const tenantId = useOptionalTenantId();
   return useQuery({
-    queryKey: ["seva", "career", "exceptions"] as const,
+    queryKey: queryKeys.careerExceptions(tenantId),
     queryFn: () => apiClient.listCareerExceptions(),
     staleTime: 15_000,
     retry: false,
@@ -355,6 +394,7 @@ export function useCareerExceptions() {
 
 export function useAddPractitionerCertification() {
   const qc = useQueryClient();
+  const tenantId = useOptionalTenantId();
   return useMutation({
     mutationFn: (vars: {
       practitionerId: string;
@@ -370,7 +410,7 @@ export function useAddPractitionerCertification() {
         expires_in_days: vars.expires_in_days,
       }),
     onSuccess: (_data, vars) => {
-      void qc.invalidateQueries({ queryKey: ["seva", "career", "exceptions"] });
+      void qc.invalidateQueries({ queryKey: queryKeys.careerExceptions(tenantId) });
       void qc.invalidateQueries({
         queryKey: ["seva", "career", "practitioner", vars.practitionerId],
       });
@@ -380,11 +420,12 @@ export function useAddPractitionerCertification() {
 
 export function useForfeitPractitionerOffPlatform() {
   const qc = useQueryClient();
+  const tenantId = useOptionalTenantId();
   return useMutation({
     mutationFn: (vars: { practitionerId: string; incidentRef: string }) =>
       apiClient.forfeitPractitionerOffPlatform(vars.practitionerId, vars.incidentRef),
     onSuccess: (_data, vars) => {
-      void qc.invalidateQueries({ queryKey: ["seva", "career", "exceptions"] });
+      void qc.invalidateQueries({ queryKey: queryKeys.careerExceptions(tenantId) });
       void qc.invalidateQueries({
         queryKey: ["seva", "career", "practitioner", vars.practitionerId],
       });
@@ -452,10 +493,20 @@ export function usePrivacyDataRequests() {
   });
 }
 
+export function usePrivacyConsents() {
+  const tenantId = useOptionalTenantId();
+  return useQuery({
+    queryKey: queryKeys.privacyConsents(tenantId),
+    queryFn: () => apiClient.listConsents(),
+    staleTime: 15_000,
+    retry: false,
+  });
+}
+
 export function useCreatePrivacyDataRequest() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: (body: { kind: "access" | "export" | "erasure" | "correction"; notes?: string }) =>
+    mutationFn: (body: { kind: "access" | "correction" | "deletion"; reason: string }) =>
       apiClient.createDataRequest(body),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["privacy", "data-requests"] });
@@ -465,17 +516,20 @@ export function useCreatePrivacyDataRequest() {
 
 export function useRevokePrivacyConsent() {
   const qc = useQueryClient();
+  const tenantId = useOptionalTenantId();
   return useMutation({
     mutationFn: (purpose: string) => apiClient.revokeConsent(purpose),
     onSuccess: () => {
       void qc.invalidateQueries({ queryKey: ["privacy", "data-requests"] });
+      void qc.invalidateQueries({ queryKey: queryKeys.privacyConsents(tenantId) });
     },
   });
 }
 
 export function useRetrofits() {
+  const tenantId = useOptionalTenantId();
   return useQuery({
-    queryKey: ["seva", "retrofits"] as const,
+    queryKey: queryKeys.retrofits(tenantId),
     queryFn: () => apiClient.listRetrofits(),
     staleTime: 15_000,
     retry: false,
@@ -484,22 +538,24 @@ export function useRetrofits() {
 
 export function useCreateRetrofit() {
   const qc = useQueryClient();
+  const tenantId = useOptionalTenantId();
   return useMutation({
     mutationFn: (vars: { auditId: string; packCode: "BATHROOM_FALL_PROOF" | "WHOLE_HOME_MOBILITY_NIGHT" | "CUSTOM_OT_RETROFIT" }) =>
       apiClient.createRetrofit(vars.auditId, vars.packCode),
     onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ["seva", "retrofits"] });
+      void qc.invalidateQueries({ queryKey: queryKeys.retrofits(tenantId) });
     },
   });
 }
 
 export function useApproveRetrofit() {
   const qc = useQueryClient();
+  const tenantId = useOptionalTenantId();
   return useMutation({
     mutationFn: (vars: { orderId: string; paymentRef: string }) =>
       apiClient.approveRetrofit(vars.orderId, vars.paymentRef),
     onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ["seva", "retrofits"] });
+      void qc.invalidateQueries({ queryKey: queryKeys.retrofits(tenantId) });
     },
   });
 }
@@ -512,6 +568,7 @@ export function useIssueHomeAuditShareToken() {
 
 export function useApplyAuditRetainerCredit() {
   const qc = useQueryClient();
+  const tenantId = useOptionalTenantId();
   return useMutation({
     mutationFn: (vars: {
       auditId: string;
@@ -526,7 +583,7 @@ export function useApplyAuditRetainerCredit() {
         vars.isCouple ?? false
       ),
     onSuccess: () => {
-      void qc.invalidateQueries({ queryKey: ["seva", "home-audits"] });
+      void qc.invalidateQueries({ queryKey: queryKeys.homeAudits(tenantId) });
     },
   });
 }

@@ -438,7 +438,7 @@ export const apiClient = {
     const form = new FormData();
     form.append("proof_kind", proofKind);
     form.append("caption", caption);
-    form.append("photo", file);
+    form.append("file", file);
     const resp = await fetch(
       `${API_BASE}/v1/seva/retrofits/${encodeURIComponent(orderId)}/proof-photos`,
       { method: "POST", headers, credentials: "include", body: form }
@@ -498,12 +498,16 @@ export const apiClient = {
   // DPDP 2025 Self-Service Privacy Center
   listDataRequests: () =>
     requestJson<{ items: PrivacyDataRequestItem[] }>("GET", "/v1/privacy/data-requests"),
-  createDataRequest: (body: { kind: "access" | "export" | "erasure" | "correction"; notes?: string }) =>
+  createDataRequest: (body: { kind: "access" | "correction" | "deletion"; reason: string }) =>
     requestJson<PrivacyDataRequestItem>("POST", "/v1/privacy/data-requests", body),
+  listConsents: () =>
+    requestJson<{ items: PrivacyConsentReceipt[] }>("GET", "/v1/privacy/consents"),
   revokeConsent: (purpose: string) =>
-    requestJson<{ status: string; purpose: string }>("POST", "/v1/privacy/consents/revoke", {
-      purpose,
-    }),
+    requestJson<{ status: string; purpose: string; policy_version?: string; revoked_at?: string }>(
+      "POST",
+      "/v1/privacy/consents/revoke",
+      { purpose }
+    ),
 };
 
 export type RetrofitPackCode =
@@ -673,6 +677,14 @@ export interface TrainingPartnerResponse {
   accreditation_code: string;
   city: string;
   active: boolean;
+}
+
+export interface PrivacyConsentReceipt {
+  id: string;
+  purpose: string;
+  action: string;
+  policy_version: string;
+  recorded_at: string;
 }
 
 export interface CaregiverCareerResponse {

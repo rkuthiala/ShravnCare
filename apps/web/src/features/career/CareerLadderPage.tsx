@@ -439,14 +439,21 @@ export function CareerLadderPage() {
                         onCancel={() => setConfirmRedeem(false)}
                       />
                     ) : (
-                      <button
-                        type="button"
-                        className="btn-primary min-h-[44px] text-sm w-full whitespace-nowrap"
-                        disabled={!partnerId || redeemMutation.isPending}
-                        onClick={() => setConfirmRedeem(true)}
-                      >
-                        Redeem Credits
-                      </button>
+                      <div className="space-y-1">
+                        <button
+                          type="button"
+                          className="btn-primary min-h-[44px] text-sm w-full whitespace-nowrap"
+                          disabled={!partnerId || redeemMutation.isPending}
+                          onClick={() => setConfirmRedeem(true)}
+                        >
+                          Redeem Credits
+                        </button>
+                        {!partnerId && (
+                          <p className="text-xs text-ink-muted">
+                            Select an accredited partner institute above to enable redemption.
+                          </p>
+                        )}
+                      </div>
                     )}
                   </div>
                 )}
@@ -471,6 +478,11 @@ export function CareerLadderPage() {
                       Record Forfeiture
                     </button>
                   </div>
+                  {!forfeitRef.trim() && (
+                    <p className="text-xs text-ink-muted">
+                      Enter a verified incident reference to enable forfeiture recording.
+                    </p>
+                  )}
                   {confirmForfeit && (
                     <ConfirmActionBar
                       prompt={`Forfeit accrued upskilling credits and tier multipliers for incident ${forfeitRef}?`}

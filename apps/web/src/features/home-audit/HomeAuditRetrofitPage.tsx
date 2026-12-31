@@ -496,6 +496,8 @@ export function HomeAuditRetrofitPage() {
                         <img
                           src={p.presigned_url}
                           alt={p.label}
+                          width={400}
+                          height={240}
                           className="w-full h-32 object-cover rounded mb-2"
                         />
                       )}
@@ -583,6 +585,11 @@ export function HomeAuditRetrofitPage() {
                             Approve &amp; Pay
                           </button>
                         </div>
+                        {!paymentRefInput.trim() && (
+                          <p className="text-xs text-ink-muted">
+                            Enter a verified payment reference to enable approval.
+                          </p>
+                        )}
                         {confirmApproveId === ord.id && (
                           <ConfirmActionBar
                             prompt={`Approve ${PACK_LABELS[ord.pack_code]} (${ord.total_inr}) with verified payment reference ${paymentRefInput}?`}
@@ -680,6 +687,8 @@ export function HomeAuditRetrofitPage() {
                                 <img
                                   src={pf.presigned_url}
                                   alt={pf.caption}
+                                  width={400}
+                                  height={240}
                                   className="w-full h-28 object-cover rounded mb-1.5"
                                 />
                               )}

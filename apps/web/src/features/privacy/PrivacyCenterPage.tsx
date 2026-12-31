@@ -2,6 +2,7 @@ import { useState, type FormEvent } from "react";
 import { apiClient, ApiError } from "../../api/client";
 import {
   useCreatePrivacyDataRequest,
+  usePrivacyConsents,
   usePrivacyDataRequests,
   useRevokePrivacyConsent,
   useSevaSubscriptions,
@@ -19,6 +20,7 @@ export function PrivacyCenterPage() {
   const subsQ = useSevaSubscriptions(50, 0);
   const updateSubStatus = useUpdateSevaSubscriptionStatus();
   const dataReqsQ = usePrivacyDataRequests();
+  const consentsQ = usePrivacyConsents();
   const createDataReq = useCreatePrivacyDataRequest();
   const revokeConsent = useRevokePrivacyConsent();
 
@@ -26,8 +28,8 @@ export function PrivacyCenterPage() {
     id: string;
     nextStatus: "paused" | "cancelled" | "active";
   } | null>(null);
-  const [reqKind, setReqKind] = useState<"export" | "erasure" | "access" | "correction">("export");
-  const [reqNotes, setReqNotes] = useState("");
+  const [reqKind, setReqKind] = useState<"access" | "correction" | "deletion">("access");
+  const [reqReason, setReqReason] = useState("Requesting copy of my personal records");
   const [confirmRevokeWhatsapp, setConfirmRevokeWhatsapp] = useState(false);
   const [banner, setBanner] = useState<{ tone: "ok" | "error"; text: string } | null>(null);
 
@@ -78,12 +80,20 @@ export function PrivacyCenterPage() {
   async function handleCreateDataRequest(e: FormEvent) {
     e.preventDefault();
     setBanner(null);
+    const trimmedReason = reqReason.trim();
+    if (trimmedReason.length < 3) {
+      setBanner({
+        tone: "error",
+        text: "Please enter a brief reason (at least 3 characters) for your DPDP request.",
+      });
+      return;
+    }
     try {
       const res = await createDataReq.mutateAsync({
         kind: reqKind,
-        notes: reqNotes.trim() || undefined,
+        reason: trimmedReason,
       });
-      setReqNotes("");
+      setReqReason("");
       setBanner({
         tone: "ok",
         text: `DPDP ${res.kind} request logged (Ref: ${res.id}). Resolution SLA is within 90 days.`,
@@ -225,22 +235,23 @@ export function PrivacyCenterPage() {
                 className="field-input min-h-[44px]"
                 value={reqKind}
                 onChange={(e) =>
-                  setReqKind(e.target.value as "export" | "erasure" | "access" | "correction")
+                  setReqKind(e.target.value as "access" | "correction" | "deletion")
                 }
               >
-                <option value="export">Download My Data Copy (Export)</option>
-                <option value="access">View Stored Records (Access)</option>
+                <option value="access">Access &amp; Export My Stored Records</option>
                 <option value="correction">Correct Personal Details</option>
-                <option value="erasure">Erase Non-Statutory Personal Data</option>
+                <option value="deletion">Erase Non-Statutory Personal Data</option>
               </select>
             </label>
             <label className="text-sm block">
-              <span className="block text-ink-muted mb-1">Notes (optional)</span>
+              <span className="block text-ink-muted mb-1">Reason for Request (required)</span>
               <input
                 className="field-input min-h-[44px]"
-                value={reqNotes}
-                onChange={(e) => setReqNotes(e.target.value)}
-                placeholder="Any specific details for our Grievance Officer"
+                value={reqReason}
+                onChange={(e) => setReqReason(e.target.value)}
+                placeholder="Describe your request for our Grievance Officer"
+                minLength={3}
+                required
               />
             </label>
             <button
@@ -302,6 +313,33 @@ export function PrivacyCenterPage() {
               </p>
             </div>
           )}
+
+          <div className="pt-3 border-t border-hairline space-y-2">
+            <h3 className="text-xs font-semibold text-ink">
+              Recorded Consent Receipts ({consentsQ.data?.items.length ?? 0})
+            </h3>
+            {(consentsQ.data?.items.length ?? 0) === 0 ? (
+              <p className="text-xs text-ink-muted">
+                Timestamped policy-versioned consent receipts appear here as you grant or withdraw
+                consent.
+              </p>
+            ) : (
+              (consentsQ.data?.items ?? []).map((receipt) => (
+                <div
+                  key={receipt.id}
+                  className="rounded border border-hairline p-2.5 text-xs flex flex-wrap justify-between gap-2 bg-surface-1"
+                >
+                  <span>
+                    <strong>{receipt.purpose.replace(/_/g, " ")}</strong> ({receipt.action}) | Policy{" "}
+                    <span className="tabular">{receipt.policy_version}</span>
+                  </span>
+                  <span className="text-ink-muted tabular">
+                    {new Date(receipt.recorded_at).toLocaleString("en-IN")}
+                  </span>
+                </div>
+              ))
+            )}
+          </div>
         </section>
       </div>
     </div>
