@@ -295,7 +295,7 @@ describe("ShravnCare Web Branch, Error & RBAC Coverage", () => {
     fireEvent.click(screen.getByRole("button", { name: /Send OTP/i }));
     await waitFor(() => expect(screen.getByLabelText(/6-digit OTP/i)).toBeInTheDocument());
 
-    fireEvent.click(screen.getByRole("checkbox"));
+    expect((screen.getByRole("checkbox") as HTMLInputElement).checked).toBe(false);
     fireEvent.click(screen.getByRole("button", { name: /Verify and sign in/i }));
     expect(screen.getByText(/DPDP operational consent is required/i)).toBeInTheDocument();
 

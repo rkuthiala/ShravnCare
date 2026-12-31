@@ -133,7 +133,7 @@ def test_auth_otp_google_and_dpdp_privacy_flow() -> None:
     assert r_dr.status_code == 201
     r_list = client.get("/v1/privacy/data-requests", headers=_headers(access))
     assert r_list.status_code == 200
-    assert len(r_list.json()) == 1
+    assert len(r_list.json()["items"]) == 1
 
     # Refresh & Logout JTI revocation
     r_ref = client.post("/v1/auth/refresh", json={"refresh_token": refresh})

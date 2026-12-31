@@ -36,7 +36,7 @@ export function LoginPage() {
   const [phone, setPhone] = useState("+91");
   const [otpRequestId, setOtpRequestId] = useState("");
   const [otp, setOtp] = useState("");
-  const [dpdpConsent, setDpdpConsent] = useState(true);
+  const [dpdpConsent, setDpdpConsent] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
   const reqOtp = useRequestOtp();
@@ -111,6 +111,8 @@ export function LoginPage() {
         phone_e164: phone.trim(),
         request_id: otpRequestId,
         otp: otp.trim(),
+        dpdp_consent_accepted: dpdpConsent,
+        policy_version: "2026-01",
       });
       completeOtpLogin(resp);
       navigate("/care", { replace: true });

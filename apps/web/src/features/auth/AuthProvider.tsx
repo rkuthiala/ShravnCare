@@ -57,15 +57,21 @@ export function AuthProvider({
     return () => setUnauthorizedHandler(null);
   }, [clearSession]);
 
-  const completeOtpLogin = useCallback((resp: OtpVerifyResponse) => {
-    setAccessToken(resp.access_token);
-    setSession({
-      userId: resp.user_id,
-      tenantId: resp.tenant_id,
-      roles: resp.roles,
-      refreshToken: resp.refresh_token,
-    });
-  }, []);
+  const completeOtpLogin = useCallback(
+    (resp: OtpVerifyResponse) => {
+      if (session?.tenantId && session.tenantId !== resp.tenant_id) {
+        qc.clear();
+      }
+      setAccessToken(resp.access_token);
+      setSession({
+        userId: resp.user_id,
+        tenantId: resp.tenant_id,
+        roles: resp.roles,
+        refreshToken: resp.refresh_token,
+      });
+    },
+    [qc, session?.tenantId]
+  );
 
   const logout = useCallback(async () => {
     const rt = session?.refreshToken;
@@ -108,4 +114,9 @@ export function useAuth(): AuthContextValue {
     throw new Error("useAuth must be used within AuthProvider");
   }
   return ctx;
+}
+
+export function useOptionalTenantId(): string {
+  const ctx = useContext(AuthContext);
+  return ctx?.session?.tenantId ?? "none";
 }

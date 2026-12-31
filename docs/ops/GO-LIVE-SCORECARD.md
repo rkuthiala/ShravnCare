@@ -52,6 +52,7 @@
 
 - **Data-Backed AWS Mumbai Sizing Recommendation:**
   - **Bottleneck Profile:** The workload is **purely CPU-bound**, not RAM-bound (2 Uvicorn workers used only `269 MB` total RSS and Redis used `2.4 MB` under 100 concurrent connections). Throughput saturated around `~385 RPS` on 2 vCPUs (shared with PG16 + Redis) and scaled cleanly to `~1,120 RPS` (**~3× gain**) on 8 vCPUs with `0` 5xx errors and `0` idle-in-transaction leaks.
+  - **Phase 2 Row-Volume & NFR Budget (`home_safety_audits` / `retrofit_orders`):** Batched `ANY(CAST(:ids AS uuid[]))` SQL queries cap `GET /v1/seva/home-audits` at `<= 4` queries and `GET /v1/seva/retrofits` at `<= 2` queries per paginated request (eliminating 4N+1 / 2N+1 explosions), targeting `< 400ms` p95 at `10,000+` rows under `c = 10` pilot concurrency.
   - **Day-1 Tricity Pilot Verdict:** Our current Terraform sizing (`db.t4g.medium` RDS PG16 Multi-AZ + `2× ECS Fargate 0.5 vCPU / 1 GB` API tasks + `cache.t4g.small` Redis 7, `~$285/mo`) is **right-sized for Day-1 Tricity Pilot** (`c ≤ 10`, `< 500ms` p95) without overpaying for RAM.
   - **Regional / Pan-India Scale Trigger:** When sustained concurrency crosses `c > 25` or p95 exceeds `500ms`, scale **ECS Fargate API horizontally** (`2 → 4` tasks at `1 vCPU / 1 GB` each, ~$35/mo extra) rather than buying high-RAM instances — CPU scales RPS linearly (`~3×`) while 1 GB RAM per worker provides >7× headroom over the measured `135 MB/worker` peak.
 
@@ -81,4 +82,4 @@
 | `GOOGLE_OAUTH_CLIENT_ID` | Google OAuth 2.0 Web/Mobile client ID for "Continue with Google" sign-in. |
 | `AWS_S3_BUCKET_DOCUMENTS` | Private encrypted S3 bucket storing vehicle/driver KYC and compliance documents. |
 | `SENTRY_DSN` | Sentry error & performance telemetry DSN for backend API and Flutter mobile crash monitoring. |
-| `CORS_ORIGINS` | Explicit allowlist of production web origins (`https://app.aarogyavahan.in,https://aarogyavahan.in`). |
+| `CORS_ORIGINS` | Explicit allowlist of production web origins (`https://app.shravncare.in,https://shravncare.in`). |

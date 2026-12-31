@@ -25,6 +25,8 @@ class VerifyOtpRequest(BaseModel):
     phone_e164: str = Field(min_length=10, max_length=20)
     request_id: str
     otp: str = Field(min_length=6, max_length=6)
+    dpdp_consent_accepted: bool = False
+    policy_version: str = Field(default="2026-01", min_length=3, max_length=32)
 
 
 class RefreshRequest(BaseModel):
@@ -119,7 +121,26 @@ async def verify_otp(
                 user_id=ctx.user_id,
                 phone=body.phone_e164.strip(),
             )
+            if body.dpdp_consent_accepted:
+                await request.app.state.identity_repo.record_dpdp_consent(
+                    session,
+                    user_id=ctx.user_id,
+                    tenant_id=ctx.tenant_id,
+                    purpose="core_transport_and_care",
+                    action="granted",
+                    policy_version=body.policy_version,
+                )
             await session.commit()
+    elif body.dpdp_consent_accepted:
+        from app.modules.identity.privacy_router import record_in_memory_consent
+
+        record_in_memory_consent(
+            request,
+            user_id=ctx.user_id,
+            purpose="core_transport_and_care",
+            action="granted",
+            policy_version=body.policy_version,
+        )
     return {
         "access_token": pair.access_token,
         "refresh_token": pair.refresh_token,
@@ -165,6 +186,15 @@ async def google_login(body: GoogleLoginRequest, request: Request) -> GoogleLogi
                     action="granted",
                 )
             await session.commit()
+    elif body.dpdp_consent_accepted:
+        from app.modules.identity.privacy_router import record_in_memory_consent
+
+        record_in_memory_consent(
+            request,
+            user_id=user.id,
+            purpose="core_transport_and_care",
+            action="granted",
+        )
     return GoogleLoginResponse(
         access_token=pair.access_token,
         refresh_token=pair.refresh_token,

@@ -466,11 +466,13 @@ async def list_home_audits(
 ) -> dict[str, object]:
     tid = _effective_tenant(ctx)
     p2 = _get_phase2(request)
+    safe_limit = max(1, min(limit, 200))
+    safe_offset = max(0, offset)
     audits = p2.list_audits(tenant_id=tid)
     if not audits and request.app.state.settings.persistence_mode == "postgres":
         async with request.app.state.session_factory() as session:
             audits = await request.app.state.seva_phase2_repo.list_home_audits(
-                session, tenant_id=tid
+                session, tenant_id=tid, limit=safe_limit, offset=safe_offset
             )
         for a in audits:
             p2.cache_audit(a)
@@ -485,8 +487,6 @@ async def list_home_audits(
             -a.red_hazard_count,
         ),
     )
-    safe_limit = max(1, min(limit, 200))
-    safe_offset = max(0, offset)
     page = ordered[safe_offset : safe_offset + safe_limit]
     return {
         "total": len(ordered),
@@ -1018,6 +1018,15 @@ async def list_career_exceptions(request: Request, ctx: AuthDep) -> dict[str, ob
     now = datetime.now(tz=UTC)
     horizon = now + timedelta(days=30)
     prac_ids: set[UUID] = set()
+    if request.app.state.settings.persistence_mode == "postgres":
+        p2_repo = request.app.state.seva_phase2_repo
+        async with request.app.state.session_factory() as session:
+            pg_ids = await p2_repo.list_career_exception_practitioner_ids(
+                session, tenant_id=tid, horizon=horizon
+            )
+        for pid in pg_ids:
+            await _hydrate_career(request, tid, pid)
+            prac_ids.add(pid)
     for pid, certs in p2._certs.items():
         if any(c.tenant_id == tid for c in certs):
             prac_ids.add(pid)

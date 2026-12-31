@@ -446,21 +446,138 @@ class SevaPhase2Repo:
         )
 
     async def list_home_audits(
-        self, session: AsyncSession, *, tenant_id: UUID
+        self,
+        session: AsyncSession,
+        *,
+        tenant_id: UUID,
+        limit: int = 200,
+        offset: int = 0,
     ) -> list[HomeSafetyAuditDTO]:
+        from app.modules.billing.schemas import format_inr
+        from app.modules.seva.home_audit import HazardSeverity, HssatDomain, SteadiRiskBand
+        from app.modules.seva.phase2_service import HomeAuditHazardDTO
+
         await set_tenant_context(session, tenant_id)
+        safe_limit = max(1, min(limit, 200))
+        safe_offset = max(0, offset)
         res = await session.execute(
             text(
-                "SELECT id FROM home_safety_audits WHERE tenant_id = :tid "
-                "ORDER BY created_at DESC LIMIT 200"
+                "SELECT id, tenant_id, household_id, patient_id, auditor_user_id, "
+                "audit_fee_paise, steadi_answers, steadi_score, steadi_risk_band, "
+                "hssat_domain_scores, safety_score, red_hazard_count, amber_hazard_count, "
+                "green_domain_count, completed_at "
+                "FROM home_safety_audits WHERE tenant_id = :tid "
+                "ORDER BY CASE WHEN steadi_risk_band = 'HIGH_FALL_RISK' THEN 0 ELSE 1 END, "
+                "red_hazard_count DESC, created_at DESC "
+                "LIMIT :lim OFFSET :off"
             ),
-            {"tid": str(tenant_id)},
+            {"tid": str(tenant_id), "lim": safe_limit, "off": safe_offset},
         )
+        audit_rows = res.mappings().all()
+        if not audit_rows:
+            return []
+
+        audit_ids = [str(r["id"]) for r in audit_rows]
+        hz_res = await session.execute(
+            text(
+                "SELECT id, audit_id, domain, room_label, severity, hazard_code, "
+                "summary, recommended_fix, estimated_cost_paise, requires_wall_anchor "
+                "FROM home_audit_hazards "
+                "WHERE tenant_id = :tid AND audit_id = ANY(CAST(:ids AS uuid[]))"
+            ),
+            {"tid": str(tenant_id), "ids": audit_ids},
+        )
+        hazards_by_audit: dict[str, list[HomeAuditHazardDTO]] = {}
+        for h in hz_res.mappings().all():
+            aid_str = str(h["audit_id"])
+            hazards_by_audit.setdefault(aid_str, []).append(
+                HomeAuditHazardDTO(
+                    id=UUID(str(h["id"])),
+                    audit_id=UUID(aid_str),
+                    domain=HssatDomain(str(h["domain"])),
+                    room_label=str(h["room_label"]),
+                    severity=HazardSeverity(str(h["severity"])),
+                    hazard_code=str(h["hazard_code"]),
+                    summary=str(h["summary"]),
+                    recommended_fix=str(h["recommended_fix"]),
+                    estimated_cost_paise=int(h["estimated_cost_paise"]),
+                    requires_wall_anchor=bool(h["requires_wall_anchor"]),
+                )
+            )
+
+        ph_res = await session.execute(
+            text(
+                "SELECT id, audit_id, hazard_id, domain, label, storage_key, "
+                "content_type, byte_size, sha256_hex, uploaded_by, created_at "
+                "FROM home_audit_photos "
+                "WHERE tenant_id = :tid AND audit_id = ANY(CAST(:ids AS uuid[]))"
+            ),
+            {"tid": str(tenant_id), "ids": audit_ids},
+        )
+        photos_by_audit: dict[str, list[HomeAuditPhotoDTO]] = {}
+        for p in ph_res.mappings().all():
+            aid_str = str(p["audit_id"])
+            photos_by_audit.setdefault(aid_str, []).append(
+                HomeAuditPhotoDTO(
+                    id=UUID(str(p["id"])),
+                    audit_id=UUID(aid_str),
+                    hazard_id=UUID(str(p["hazard_id"])) if p["hazard_id"] else None,
+                    domain=str(p["domain"]),
+                    label=str(p["label"]),
+                    storage_key=str(p["storage_key"]),
+                    content_type=str(p["content_type"]),
+                    byte_size=int(p["byte_size"]),
+                    sha256_hex=str(p["sha256_hex"]),
+                    uploaded_by=UUID(str(p["uploaded_by"])),
+                    created_at=p["created_at"],
+                )
+            )
+
+        cr_res = await session.execute(
+            text(
+                "SELECT audit_id, subscription_id FROM home_audit_retainer_credits "
+                "WHERE tenant_id = :tid AND audit_id = ANY(CAST(:ids AS uuid[]))"
+            ),
+            {"tid": str(tenant_id), "ids": audit_ids},
+        )
+        credit_by_audit: dict[str, UUID] = {
+            str(c["audit_id"]): UUID(str(c["subscription_id"])) for c in cr_res.mappings().all()
+        }
+
         out: list[HomeSafetyAuditDTO] = []
-        for aid in res.scalars().all():
-            dto = await self.get_home_audit(session, tenant_id=tenant_id, audit_id=UUID(str(aid)))
-            if dto is not None:
-                out.append(dto)
+        for row in audit_rows:
+            aid_str = str(row["id"])
+            steadi_ans = row["steadi_answers"]
+            hssat_sc = row["hssat_domain_scores"]
+            cr_sub = credit_by_audit.get(aid_str)
+            out.append(
+                HomeSafetyAuditDTO(
+                    id=UUID(aid_str),
+                    tenant_id=UUID(str(row["tenant_id"])),
+                    household_id=UUID(str(row["household_id"])),
+                    patient_id=UUID(str(row["patient_id"])) if row["patient_id"] else None,
+                    auditor_user_id=UUID(str(row["auditor_user_id"])),
+                    audit_fee_paise=int(row["audit_fee_paise"]),
+                    audit_fee_inr=format_inr(int(row["audit_fee_paise"])),
+                    steadi_answers=dict(steadi_ans)
+                    if isinstance(steadi_ans, dict)
+                    else json.loads(steadi_ans),
+                    steadi_score=int(row["steadi_score"]),
+                    steadi_risk_band=SteadiRiskBand(str(row["steadi_risk_band"])),
+                    hssat_domain_scores=dict(hssat_sc)
+                    if isinstance(hssat_sc, dict)
+                    else json.loads(hssat_sc),
+                    safety_score=int(row["safety_score"]),
+                    red_hazard_count=int(row["red_hazard_count"]),
+                    amber_hazard_count=int(row["amber_hazard_count"]),
+                    green_domain_count=int(row["green_domain_count"]),
+                    hazards=tuple(hazards_by_audit.get(aid_str, ())),
+                    photos=tuple(photos_by_audit.get(aid_str, ())),
+                    retainer_credit_applied=cr_sub is not None,
+                    retainer_credit_subscription_id=cr_sub,
+                    completed_at=row["completed_at"],
+                )
+            )
         return out
 
     async def get_retrofit_order(
@@ -549,24 +666,136 @@ class SevaPhase2Repo:
         )
 
     async def list_retrofit_orders(
-        self, session: AsyncSession, *, tenant_id: UUID
+        self,
+        session: AsyncSession,
+        *,
+        tenant_id: UUID,
+        limit: int = 200,
+        offset: int = 0,
     ) -> list[RetrofitOrderDTO]:
+        from app.modules.billing.schemas import format_inr
+        from app.modules.seva.retrofit import (
+            RetrofitLineItem,
+            RetrofitPackCode,
+            RetrofitProofKind,
+            RetrofitStatus,
+        )
+
+        await set_tenant_context(session, tenant_id)
+        safe_limit = max(1, min(limit, 200))
+        safe_offset = max(0, offset)
+        res = await session.execute(
+            text(
+                "SELECT id, tenant_id, audit_id, household_id, pack_code, status, "
+                "contains_wall_mounted_rails, line_items, subtotal_paise, gst_paise, "
+                "total_paise, partner_vendor_name, payment_ref, approved_at, "
+                "dispatched_at, completed_at, created_at "
+                "FROM retrofit_orders WHERE tenant_id = :tid "
+                "ORDER BY created_at DESC LIMIT :lim OFFSET :off"
+            ),
+            {"tid": str(tenant_id), "lim": safe_limit, "off": safe_offset},
+        )
+        order_rows = res.mappings().all()
+        if not order_rows:
+            return []
+
+        order_ids = [str(r["id"]) for r in order_rows]
+        ph_res = await session.execute(
+            text(
+                "SELECT id, retrofit_order_id, proof_kind, storage_key, content_type, "
+                "byte_size, sha256_hex, caption, uploaded_by, created_at "
+                "FROM retrofit_proof_photos "
+                "WHERE tenant_id = :tid AND retrofit_order_id = ANY(CAST(:ids AS uuid[]))"
+            ),
+            {"tid": str(tenant_id), "ids": order_ids},
+        )
+        proofs_by_order: dict[str, list[RetrofitProofPhotoDTO]] = {}
+        for p in ph_res.mappings().all():
+            oid_str = str(p["retrofit_order_id"])
+            proofs_by_order.setdefault(oid_str, []).append(
+                RetrofitProofPhotoDTO(
+                    id=UUID(str(p["id"])),
+                    retrofit_order_id=UUID(oid_str),
+                    proof_kind=RetrofitProofKind(str(p["proof_kind"])),
+                    storage_key=str(p["storage_key"]),
+                    content_type=str(p["content_type"]),
+                    byte_size=int(p["byte_size"]),
+                    sha256_hex=str(p["sha256_hex"]),
+                    caption=str(p["caption"]),
+                    uploaded_by=UUID(str(p["uploaded_by"])),
+                    created_at=p["created_at"],
+                )
+            )
+
+        out: list[RetrofitOrderDTO] = []
+        for row in order_rows:
+            oid_str = str(row["id"])
+            raw_items = row["line_items"]
+            parsed_items = raw_items if isinstance(raw_items, list) else json.loads(raw_items)
+            line_items = tuple(
+                RetrofitLineItem(
+                    item_code=str(i["item_code"]),
+                    label=str(i["label"]),
+                    qty=int(i["qty"]),
+                    unit_paise=int(i["unit_paise"]),
+                    total_paise=int(i["total_paise"]),
+                    requires_wall_anchor=bool(i["requires_wall_anchor"]),
+                )
+                for i in parsed_items
+            )
+            out.append(
+                RetrofitOrderDTO(
+                    id=UUID(oid_str),
+                    tenant_id=UUID(str(row["tenant_id"])),
+                    audit_id=UUID(str(row["audit_id"])),
+                    household_id=UUID(str(row["household_id"])),
+                    pack_code=RetrofitPackCode(str(row["pack_code"])),
+                    status=RetrofitStatus(str(row["status"])),
+                    contains_wall_mounted_rails=bool(row["contains_wall_mounted_rails"]),
+                    line_items=line_items,
+                    subtotal_paise=int(row["subtotal_paise"]),
+                    gst_paise=int(row["gst_paise"]),
+                    total_paise=int(row["total_paise"]),
+                    total_inr=format_inr(int(row["total_paise"])),
+                    partner_vendor_name=str(row["partner_vendor_name"])
+                    if row["partner_vendor_name"]
+                    else None,
+                    payment_ref=str(row["payment_ref"]) if row["payment_ref"] else None,
+                    proof_photos=tuple(proofs_by_order.get(oid_str, ())),
+                    approved_at=row["approved_at"],
+                    dispatched_at=row["dispatched_at"],
+                    completed_at=row["completed_at"],
+                    created_at=row["created_at"],
+                )
+            )
+        return out
+
+    async def list_career_exception_practitioner_ids(
+        self, session: AsyncSession, *, tenant_id: UUID, horizon: object
+    ) -> list[UUID]:
+        """Return practitioner IDs with expired/expiring certs or off-platform forfeitures."""
         await set_tenant_context(session, tenant_id)
         res = await session.execute(
             text(
-                "SELECT id FROM retrofit_orders WHERE tenant_id = :tid "
-                "ORDER BY created_at DESC LIMIT 200"
+                """
+                SELECT DISTINCT practitioner_id FROM (
+                    SELECT practitioner_id FROM caregiver_certifications
+                    WHERE tenant_id = :tid AND expires_at <= :horizon
+                    UNION
+                    SELECT practitioner_id FROM upskilling_credit_ledger
+                    WHERE tenant_id = :tid AND entry_kind = 'OFF_PLATFORM_FORFEITURE'
+                    UNION
+                    SELECT practitioner_id FROM caregiver_career_profiles
+                    WHERE tenant_id = :tid
+                      AND (dispatch_paused_cert_expiry = TRUE OR off_platform_forfeited = TRUE)
+                ) exc
+                ORDER BY practitioner_id ASC
+                LIMIT 200
+                """
             ),
-            {"tid": str(tenant_id)},
+            {"tid": str(tenant_id), "horizon": horizon},
         )
-        out: list[RetrofitOrderDTO] = []
-        for oid in res.scalars().all():
-            dto = await self.get_retrofit_order(
-                session, tenant_id=tenant_id, order_id=UUID(str(oid))
-            )
-            if dto is not None:
-                out.append(dto)
-        return out
+        return [UUID(str(pid)) for pid in res.scalars().all()]
 
     async def list_training_partners(
         self, session: AsyncSession, *, tenant_id: UUID

@@ -95,7 +95,7 @@ export function ConsoleLayout({ children }: { children: ReactNode }) {
       onMessage: (msg) => {
         if (msg.type === "pong" || msg.type === "connected") return;
         void qc.invalidateQueries({ queryKey: queryKeys.careOps(session.tenantId) });
-        void qc.invalidateQueries({ queryKey: queryKeys.escalations });
+        void qc.invalidateQueries({ queryKey: queryKeys.escalations(session.tenantId) });
       },
     });
   }, [session?.tenantId, qc, logout]);

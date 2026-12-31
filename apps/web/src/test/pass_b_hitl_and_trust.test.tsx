@@ -160,12 +160,33 @@ describe("Pass B: HITL Anti-Overload Consoles, Public /report/:token & Self-Serv
       if (url.includes("/v1/privacy/data-requests") && method === "GET") {
         return new Response(JSON.stringify({ items: [] }), { status: 200 });
       }
+      if (url.includes("/v1/privacy/consents") && method === "GET") {
+        return new Response(
+          JSON.stringify({
+            items: [
+              {
+                id: "cr-1",
+                purpose: "core_transport_and_care",
+                action: "granted",
+                policy_version: "2026-01",
+                recorded_at: "2026-12-30T10:00:00Z",
+              },
+            ],
+          }),
+          { status: 200 }
+        );
+      }
       if (url.includes("/v1/privacy/data-requests") && method === "POST") {
+        const parsed = JSON.parse(String(init?.body ?? "{}")) as { kind?: string; reason?: string };
+        expect(parsed.kind).toBe("access");
+        expect(typeof parsed.reason).toBe("string");
+        expect((parsed.reason ?? "").length).toBeGreaterThanOrEqual(3);
         return new Response(
           JSON.stringify({
             id: "dr-101",
-            kind: "export",
-            status: "pending",
+            kind: "access",
+            status: "open",
+            reason: parsed.reason,
             created_at: "2026-12-30T10:00:00Z",
           }),
           { status: 201 }
@@ -193,10 +214,13 @@ describe("Pass B: HITL Anti-Overload Consoles, Public /report/:token & Self-Serv
       expect(screen.getByText(/Subscription updated to paused/i)).toBeInTheDocument();
     });
 
-    // Submit DPDP data export request
+    // Verify recorded DPDP consent receipt is visible
+    expect(screen.getByText(/2026-01/i)).toBeInTheDocument();
+
+    // Submit DPDP data access request
     fireEvent.click(screen.getByRole("button", { name: "Submit DPDP Request" }));
     await waitFor(() => {
-      expect(screen.getByText(/DPDP export request logged/i)).toBeInTheDocument();
+      expect(screen.getByText(/DPDP access request logged/i)).toBeInTheDocument();
     });
 
     // Revoke WhatsApp consent via ConfirmActionBar
